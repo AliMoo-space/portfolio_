@@ -4,7 +4,7 @@
   <p>A professional, highly modular, and fully responsive portfolio application built with Flutter.</p>
 
   <div>
-    <a href="https://www.linkedin.com/in/ali-mohamed-950215286/"><img src="https://img.shields.io/badge/LinkedIn-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
+    <a href="https://www.linkedin.com/in/ali-flutter-dev"><img src="https://img.shields.io/badge/LinkedIn-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
     <a href="https://github.com/AliMoo-space"><img src="https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
     <a href="https://wa.me/201551713043"><img src="https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp"></a>
     <a href="https://drive.google.com/drive/folders/1axHapRU2vwj_838B8KlsThV3VgEh1oTa?usp=sharing"><img src="https://img.shields.io/badge/CV-Google_Drive-4285F4?style=for-the-badge&logo=google-drive&logoColor=white" alt="Download CV"></a>
@@ -98,5 +98,5 @@ lib/
 Feel free to reach out if you're looking for a dedicated Flutter Developer or just want to connect!
 
 - **WhatsApp**: [+20 155 171 3043](https://wa.me/201551713043)
-- **LinkedIn**: [Ali Mohamed](https://www.linkedin.com/in/ali-mohamed-950215286/)
+- **LinkedIn**: [Ali Mohamed](https://www.linkedin.com/in/ali-flutter-dev)
 - **Email/Contact**: Reachable through the portfolio's contact form.
