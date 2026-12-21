@@ -107,6 +107,20 @@ void main() {
         'fork': false,
       },
       {
+        'name': 'personal_expense_tracker',
+        'description': null,
+        'language': 'Dart',
+        'html_url': 'https://github.com/AliMoo-space/personal_expense_tracker',
+        'fork': false,
+      },
+      {
+        'name': 'serv5-hub',
+        'description': null,
+        'language': null,
+        'html_url': 'https://github.com/AliMoo-space/serv5-hub',
+        'fork': false,
+      },
+      {
         'name': 'Trendora',
         'description': null,
         'language': 'Dart',
@@ -121,8 +135,18 @@ void main() {
 
     final projects = await repository.fetchProjects();
 
-    // Verification 1: Length is capped at 6
-    expect(projects.length, lessThanOrEqualTo(6));
+    // Verification 1: Exact 5 curated flagship projects in showcase order
+    expect(projects.length, equals(5));
+    expect(
+      projects.map((p) => p.name).toList(),
+      equals([
+        'islamic_app',
+        'serv5-hub',
+        'personal_expense_tracker',
+        'workwise',
+        'rental_hub',
+      ]),
+    );
 
     // Verification 2: Relevant forked project 'workwise' is NOT filtered out
     final workwise = projects.firstWhere((p) => p.name == 'workwise');
@@ -135,19 +159,52 @@ void main() {
     expect(projects.any((p) => p.name == 'test'), isFalse);
     expect(projects.any((p) => p.name == 'portfolio_'), isFalse);
 
-    // Verification 4: cinema_booking and El-Hamaky_store are strictly excluded
+    // Verification 4: cinema_booking, El-Hamaky_store, Trendora, and cosmetics_app are strictly excluded
     expect(projects.any((p) => p.name.toLowerCase() == 'cinema_booking'), isFalse);
     expect(projects.any((p) => p.name.toLowerCase() == 'el-hamaky_store'), isFalse);
+    expect(projects.any((p) => p.name.toLowerCase() == 'trendora'), isFalse);
+    expect(projects.any((p) => p.name.toLowerCase() == 'cosmetics_app'), isFalse);
 
-    // Verification 5: Curated projects are present with their CV descriptions and assets
+    // Verification 5: Curated projects are present with their descriptions and assets
     final rental = projects.firstWhere((p) => p.name == 'rental_hub');
     expect(rental.description, contains('Community Sharing Platform'));
     expect(rental.imageAsset, equals('assets/rental_hub.png'));
 
-    final cosmetics = projects.firstWhere((p) => p.name == 'cosmetics_app');
-    expect(cosmetics.description, contains('Store and Delivery Application'));
+    final amizan = projects.firstWhere(
+      (p) => p.name == 'personal_expense_tracker',
+    );
+    expect(amizan.displayTitle, equals('AMizan'));
+    expect(amizan.category, equals('Personal Finance App'));
+    expect(amizan.imageAsset, equals('assets/amizan_cover.jpg'));
+    expect(amizan.galleryAssets.length, equals(5));
+    expect(amizan.techStack, contains('Drift / SQLite'));
 
-    final trendora = projects.firstWhere((p) => p.name == 'Trendora');
-    expect(trendora.description, contains('E-Commerce Application'));
+    final islamic = projects.firstWhere((p) => p.name == 'islamic_app');
+    expect(islamic.displayTitle, equals('Discover Islam'));
+    expect(islamic.category, equals('Islamic Learning App'));
+    expect(
+      islamic.appStoreUrl,
+      equals('https://apps.apple.com/eg/app/discover-islam/id6844071323?l=ar'),
+    );
+    expect(
+      islamic.playStoreUrl,
+      equals(
+        'https://play.google.com/store/apps/details?id=com.app.islamicappp&hl=ar',
+      ),
+    );
+    expect(islamic.imageAsset, equals('assets/discover_islam_cover.jpg'));
+    expect(islamic.galleryAssets.length, equals(5));
+
+    final serv5 = projects.firstWhere((p) => p.name == 'serv5-hub');
+    expect(serv5.displayTitle, equals('Serv5 Hub'));
+    expect(serv5.category, equals('Workforce & HR Platform'));
+    expect(serv5.language, equals('Dart'));
+    expect(serv5.htmlUrl, equals('https://github.com/AliMoo-space/serv5-hub'));
+    expect(
+      serv5.appStoreUrl,
+      equals('https://apps.apple.com/eg/app/serv5-hub/id6846438142?l=ar'),
+    );
+    expect(serv5.imageAsset, equals('assets/serv5_hub_cover.jpg'));
+    expect(serv5.galleryAssets.length, equals(6));
   });
 }

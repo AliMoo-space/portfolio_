@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/design_system/colors/app_colors.dart';
 import '../../../../core/design_system/spacing/app_radius.dart';
@@ -12,6 +11,7 @@ import '../../../../core/design_system/widgets/buttons/app_button.dart';
 import '../../../../core/design_system/widgets/feedback/app_loader.dart';
 import '../../../../core/design_system/widgets/media/profile_photo_viewer.dart';
 import '../../../../core/design_system/widgets/text/app_text.dart';
+import '../../../../core/utils/external_url_launcher.dart';
 import '../../data/models/project_model.dart';
 
 const String _defaultCoverAsset = 'assets/default_project_cover.jpg';
@@ -41,14 +41,14 @@ Future<void> showProjectDetailModal(
       backgroundColor: AppColors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 32),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760, maxHeight: 760),
+        constraints: const BoxConstraints(maxWidth: 780, maxHeight: 780),
         child: _ProjectDetailSheet(project: project, isSheet: false),
       ),
     ),
   );
 }
 
-class _ProjectDetailSheet extends StatelessWidget {
+class _ProjectDetailSheet extends StatefulWidget {
   final ProjectModel project;
   final bool isSheet;
 
@@ -57,13 +57,43 @@ class _ProjectDetailSheet extends StatelessWidget {
     required this.isSheet,
   });
 
-  Future<void> _launchURL(String url) async {
-    final uri = Uri.parse(url);
-    try {
-      await launchUrl(uri, mode: LaunchMode.platformDefault);
-    } catch (e) {
-      debugPrint('Could not launch $url');
+  @override
+  State<_ProjectDetailSheet> createState() => _ProjectDetailSheetState();
+}
+
+class _ProjectDetailSheetState extends State<_ProjectDetailSheet> {
+  int _selectedGalleryIndex = 0;
+
+  ProjectModel get project => widget.project;
+  bool get isSheet => widget.isSheet;
+
+  Future<void> _launchURL(String url) => openExternalUrl(url);
+
+  bool _isCoverAsset(String assetPath) {
+    final fileName = assetPath.split('/').last.toLowerCase();
+    return fileName.contains('cover');
+  }
+
+  String _galleryLabel(String assetPath, int index) {
+    final lower = assetPath.toLowerCase();
+    final fileName = lower.split('/').last;
+    if (fileName.contains('cover')) return 'Overview';
+    if (fileName.contains('ai_assistant')) return 'AI Assistant';
+    if (fileName.contains('quran')) return 'Holy Quran';
+    if (fileName.contains('journey')) return 'New Muslim Journey';
+    if (fileName.contains('attendance_details')) return 'Attendance';
+    if (fileName.contains('attendance_history')) return 'History';
+    if (fileName.contains('tasks')) return 'Tasks';
+    if (fileName.contains('login')) return 'Login';
+    if ((lower.contains('discover_islam') || lower.contains('serv5_hub')) &&
+        fileName.contains('home')) {
+      return 'Home';
     }
+    if (fileName.contains('home')) return 'Dashboard';
+    if (fileName.contains('analytics')) return 'Analytics';
+    if (fileName.contains('projects')) return 'Projects Vault';
+    if (fileName.contains('add_transaction')) return 'Add Entry';
+    return 'Screen ${index + 1}';
   }
 
   @override
@@ -71,9 +101,9 @@ class _ProjectDetailSheet extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenHeight = MediaQuery.sizeOf(context).height;
 
-    final content = Container(
+    return Container(
       constraints: isSheet
-          ? BoxConstraints(maxHeight: screenHeight * 0.88)
+          ? BoxConstraints(maxHeight: screenHeight * 0.90)
           : const BoxConstraints(),
       decoration: BoxDecoration(
         color: AppColors.card(isDark),
@@ -112,6 +142,7 @@ class _ProjectDetailSheet extends StatelessWidget {
                   ),
                 ),
               ),
+
             // Top Header Bar
             Padding(
               padding: EdgeInsets.fromLTRB(
@@ -138,19 +169,23 @@ class _ProjectDetailSheet extends StatelessWidget {
                                 color: AppColors.brand(isDark),
                               ),
                             ),
+                            if (project.appStoreUrl != null)
+                              _ModalBadge(
+                                label: 'App Store',
+                                tooltip: 'Open on App Store',
+                                icon: Icons.apple_rounded,
+                                color: AppColors.storeBlue(isDark),
+                                isDark: isDark,
+                                onTap: () => _launchURL(project.appStoreUrl!),
+                              ),
                             if (project.playStoreUrl != null)
                               _ModalBadge(
                                 label: 'Google Play',
+                                tooltip: 'Open on Google Play',
                                 icon: Icons.shop_rounded,
                                 color: AppColors.playStoreEmerald,
                                 isDark: isDark,
-                              ),
-                            if (project.fork)
-                              _ModalBadge(
-                                label: 'Forked Repo',
-                                icon: Icons.fork_right_rounded,
-                                color: AppColors.inkMuted(isDark),
-                                isDark: isDark,
+                                onTap: () => _launchURL(project.playStoreUrl!),
                               ),
                           ],
                         ),
@@ -193,7 +228,7 @@ class _ProjectDetailSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildPreviewImage(context, isDark),
+                    _buildPreviewSection(context, isDark),
                     const Gap(AppSpacing.space24),
 
                     AppText(
@@ -303,32 +338,49 @@ class _ProjectDetailSheet extends StatelessWidget {
               ),
             ),
 
-            // Footer Actions
-            Container(height: 1, color: AppColors.hairline(isDark)),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isSheet ? 20 : 28,
-                  vertical: 16,
+            // Footer Actions (only shown when external links are configured)
+            if (project.appStoreUrl != null ||
+                project.playStoreUrl != null ||
+                project.htmlUrl.isNotEmpty) ...[
+              Container(height: 1, color: AppColors.hairline(isDark)),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isSheet ? 20 : 28,
+                    vertical: 16,
+                  ),
+                  child: _buildActionRow(isDark),
                 ),
-                child: _buildActionRow(isDark),
               ),
-            ),
+            ],
           ],
         ),
       ),
     );
-
-    return content;
   }
 
-  Widget _buildPreviewImage(BuildContext context, bool isDark) {
-    final bool hasCustomAsset = project.imageAsset != null;
+  Widget _buildPreviewSection(BuildContext context, bool isDark) {
+    final gallery = project.galleryAssets;
+    final bool hasGallery = gallery.length > 1;
+    final String? activeGalleryAsset =
+        hasGallery ? gallery[_selectedGalleryIndex.clamp(0, gallery.length - 1)] : null;
+
+    final bool hasCustomAsset = activeGalleryAsset != null || project.imageAsset != null;
     final bool hasCustomNetwork =
         !hasCustomAsset &&
         project.imageUrl != null &&
         project.imageUrl!.startsWith('http');
+
+    final String? effectiveAsset = activeGalleryAsset ??
+        project.imageAsset ??
+        (hasCustomNetwork ? null : _defaultCoverAsset);
+    final String? effectiveUrl = hasCustomNetwork ? project.imageUrl : null;
+
+    // Portrait mobile screenshots in gallery use BoxFit.contain on dark studio stage
+    // so zero Arabic text or charts are ever cropped; 16:9 covers fill edge-to-edge.
+    final bool isPortraitScreen =
+        activeGalleryAsset != null && !_isCoverAsset(activeGalleryAsset);
 
     Widget buildDefaultCover() => Image.asset(
       _defaultCoverAsset,
@@ -340,19 +392,19 @@ class _ProjectDetailSheet extends StatelessWidget {
     );
 
     final Widget imageWidget;
-    if (hasCustomAsset) {
+    if (effectiveAsset != null) {
       imageWidget = Image.asset(
-        project.imageAsset!,
+        effectiveAsset,
         width: double.infinity,
-        fit: BoxFit.cover,
-        cacheWidth: 1200,
+        fit: isPortraitScreen ? BoxFit.contain : BoxFit.cover,
+        cacheWidth: isPortraitScreen ? 900 : 1200,
         filterQuality: FilterQuality.medium,
         gaplessPlayback: true,
         errorBuilder: (context, error, stackTrace) => buildDefaultCover(),
       );
-    } else if (hasCustomNetwork) {
+    } else if (effectiveUrl != null) {
       imageWidget = CachedNetworkImage(
-        imageUrl: project.imageUrl!,
+        imageUrl: effectiveUrl,
         width: double.infinity,
         fit: BoxFit.cover,
         memCacheWidth: 1200,
@@ -363,195 +415,310 @@ class _ProjectDetailSheet extends StatelessWidget {
       imageWidget = buildDefaultCover();
     }
 
-    final previewAsset = hasCustomAsset
-        ? project.imageAsset
-        : (hasCustomNetwork ? null : _defaultCoverAsset);
-    final previewUrl = hasCustomNetwork ? project.imageUrl : null;
-
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: () => showProfilePhotoViewer(
-          context,
-          imageAsset: previewAsset,
-          imageUrl: previewUrl,
-        ),
-        child: AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.panel(isDark),
-              borderRadius: BorderRadius.circular(AppRadius.radius12),
-              border: Border.all(color: AppColors.hairline(isDark)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: () => showProfilePhotoViewer(
+              context,
+              imageAsset: effectiveAsset,
+              imageUrl: effectiveUrl,
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.radius12),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  imageWidget,
-                  Positioned(
-                    right: 10,
-                    bottom: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
+            child: AspectRatio(
+              aspectRatio: isPortraitScreen ? 4 / 3 : 16 / 9,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: isPortraitScreen
+                      ? AppColors.darkCanvas
+                      : AppColors.panel(isDark),
+                  borderRadius: BorderRadius.circular(AppRadius.radius12),
+                  border: Border.all(color: AppColors.hairline(isDark)),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.radius12),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: isPortraitScreen ? 10 : 0,
+                        ),
+                        child: imageWidget,
                       ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.62),
-                        borderRadius: BorderRadius.circular(AppRadius.radius8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.zoom_in_rounded,
-                            size: 14,
-                            color: Colors.white,
+                      Positioned(
+                        right: 10,
+                        bottom: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
                           ),
-                          const Gap(5),
-                          AppText(
-                            'Inspect preview',
-                            style: AppTextStyles.labelSmall.copyWith(
-                              fontSize: 11.5,
-                              color: Colors.white,
-                            ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.68),
+                            borderRadius:
+                                BorderRadius.circular(AppRadius.radius8),
                           ),
-                        ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.zoom_in_rounded,
+                                size: 14,
+                                color: Colors.white,
+                              ),
+                              const Gap(5),
+                              AppText(
+                                'Inspect preview',
+                                style: AppTextStyles.labelSmall.copyWith(
+                                  fontSize: 11.5,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
         ),
-      ),
+        if (hasGallery) ...[
+          const Gap(AppSpacing.space12),
+          SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: gallery.length,
+              separatorBuilder: (_, _) => const Gap(8),
+              itemBuilder: (context, index) {
+                final selected = index == _selectedGalleryIndex;
+                final label = _galleryLabel(gallery[index], index);
+                return MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedGalleryIndex = index),
+                    child: AnimatedContainer(
+                      duration: MediaQuery.of(context).disableAnimations
+                          ? Duration.zero
+                          : const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? AppColors.brandTint(isDark)
+                            : AppColors.panel(isDark),
+                        borderRadius: BorderRadius.circular(AppRadius.radius8),
+                        border: Border.all(
+                          color: selected
+                              ? AppColors.brand(isDark)
+                              : AppColors.hairline(isDark),
+                        ),
+                      ),
+                      child: Center(
+                        child: AppText(
+                          label,
+                          style: AppTextStyles.labelSmall.copyWith(
+                            fontSize: 12.0,
+                            fontWeight:
+                                selected ? FontWeight.w600 : FontWeight.w500,
+                            color: selected
+                                ? AppColors.brand(isDark)
+                                : AppColors.inkMuted(isDark),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
     );
   }
 
   Widget _buildActionRow(bool isDark) {
-    final hasPlayStore = project.playStoreUrl != null;
-    final hasGitHub = project.htmlUrl.isNotEmpty;
+    final actions = <_ModalActionSpec>[
+      if (project.appStoreUrl != null)
+        _ModalActionSpec(
+          label: 'Open on App Store',
+          icon: FontAwesomeIcons.appStoreIos,
+          iconSize: 16,
+          url: project.appStoreUrl!,
+        ),
+      if (project.playStoreUrl != null)
+        _ModalActionSpec(
+          label: 'Open on Google Play',
+          icon: FontAwesomeIcons.googlePlay,
+          iconSize: 15,
+          url: project.playStoreUrl!,
+        ),
+      if (project.htmlUrl.isNotEmpty)
+        _ModalActionSpec(
+          label: 'View Source on GitHub',
+          icon: FontAwesomeIcons.github,
+          iconSize: 16,
+          url: project.htmlUrl,
+        ),
+    ];
 
-    if (hasPlayStore && hasGitHub) {
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth < 420) {
-            return Column(
-              children: [
-                AppButton(
-                  text: 'Open on Google Play',
-                  height: 46,
-                  leading: const FaIcon(
-                    FontAwesomeIcons.googlePlay,
-                    size: 15,
-                  ),
-                  onPressed: () => _launchURL(project.playStoreUrl!),
-                ),
-                const Gap(AppSpacing.space8),
-                AppButton(
-                  text: 'View Source on GitHub',
-                  height: 46,
-                  variant: AppButtonVariant.outlined,
-                  leading: FaIcon(
-                    FontAwesomeIcons.github,
-                    size: 16,
-                    color: AppColors.ink(isDark),
-                  ),
-                  onPressed: () => _launchURL(project.htmlUrl),
-                ),
-              ],
-            );
-          }
+    if (actions.isEmpty) return const SizedBox.shrink();
 
-          return Row(
+    Widget buildButton(_ModalActionSpec spec, {required bool isPrimary}) {
+      return AppButton(
+        text: spec.label,
+        height: 46,
+        variant:
+            isPrimary ? AppButtonVariant.primary : AppButtonVariant.outlined,
+        leading: FaIcon(
+          spec.icon,
+          size: spec.iconSize,
+          color: isPrimary ? null : AppColors.ink(isDark),
+        ),
+        onPressed: () => _launchURL(spec.url),
+      );
+    }
+
+    if (actions.length == 1) {
+      return buildButton(actions.first, isPrimary: true);
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stackVertically = actions.length >= 3
+            ? constraints.maxWidth < 580
+            : constraints.maxWidth < 420;
+
+        if (stackVertically) {
+          return Column(
             children: [
-              Expanded(
-                child: AppButton(
-                  text: 'Open on Google Play',
-                  height: 46,
-                  leading: const FaIcon(
-                    FontAwesomeIcons.googlePlay,
-                    size: 15,
-                  ),
-                  onPressed: () => _launchURL(project.playStoreUrl!),
-                ),
-              ),
-              const Gap(AppSpacing.space12),
-              Expanded(
-                child: AppButton(
-                  text: 'View Source on GitHub',
-                  height: 46,
-                  variant: AppButtonVariant.outlined,
-                  leading: FaIcon(
-                    FontAwesomeIcons.github,
-                    size: 16,
-                    color: AppColors.ink(isDark),
-                  ),
-                  onPressed: () => _launchURL(project.htmlUrl),
-                ),
-              ),
+              for (int i = 0; i < actions.length; i++) ...[
+                if (i > 0) const Gap(AppSpacing.space8),
+                buildButton(actions[i], isPrimary: i == 0),
+              ],
             ],
           );
-        },
-      );
-    }
+        }
 
-    if (hasGitHub) {
-      return AppButton(
-        text: 'View Source on GitHub',
-        height: 46,
-        leading: const FaIcon(
-          FontAwesomeIcons.github,
-          size: 16,
-        ),
-        onPressed: () => _launchURL(project.htmlUrl),
-      );
-    }
-
-    return const SizedBox.shrink();
+        return Row(
+          children: [
+            for (int i = 0; i < actions.length; i++) ...[
+              if (i > 0) const Gap(AppSpacing.space12),
+              Expanded(child: buildButton(actions[i], isPrimary: i == 0)),
+            ],
+          ],
+        );
+      },
+    );
   }
 }
 
-class _ModalBadge extends StatelessWidget {
+class _ModalActionSpec {
   final String label;
+  final dynamic icon;
+  final double iconSize;
+  final String url;
+
+  const _ModalActionSpec({
+    required this.label,
+    required this.icon,
+    required this.iconSize,
+    required this.url,
+  });
+}
+
+class _ModalBadge extends StatefulWidget {
+  final String label;
+  final String? tooltip;
   final IconData icon;
   final Color color;
   final bool isDark;
+  final VoidCallback? onTap;
 
   const _ModalBadge({
     required this.label,
     required this.icon,
     required this.color,
     required this.isDark,
+    this.tooltip,
+    this.onTap,
   });
 
   @override
+  State<_ModalBadge> createState() => _ModalBadgeState();
+}
+
+class _ModalBadgeState extends State<_ModalBadge> {
+  bool _isHovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
+    final isInteractive = widget.onTap != null;
+    final badge = AnimatedContainer(
+      duration: const Duration(milliseconds: 140),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: isDark ? 0.16 : 0.1),
+        color: widget.color.withValues(
+          alpha: _isHovered && isInteractive
+              ? (widget.isDark ? 0.28 : 0.18)
+              : (widget.isDark ? 0.16 : 0.10),
+        ),
         borderRadius: BorderRadius.circular(AppRadius.radius6),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: widget.color.withValues(
+            alpha: _isHovered && isInteractive ? 0.60 : 0.30,
+          ),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: color),
+          Icon(widget.icon, size: 12, color: widget.color),
           const Gap(4),
           AppText(
-            label,
+            widget.label,
             style: AppTextStyles.labelSmall.copyWith(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: color,
+              color: widget.color,
             ),
           ),
+          if (isInteractive) ...[
+            const Gap(3),
+            Icon(
+              Icons.north_east_rounded,
+              size: 10.5,
+              color: widget.color.withValues(alpha: 0.85),
+            ),
+          ],
         ],
       ),
     );
+
+    if (!isInteractive) return badge;
+
+    final interactive = MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: badge,
+      ),
+    );
+
+    if (widget.tooltip != null) {
+      return Tooltip(message: widget.tooltip!, child: interactive);
+    }
+    return interactive;
   }
 }

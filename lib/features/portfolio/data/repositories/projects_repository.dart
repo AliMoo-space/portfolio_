@@ -8,22 +8,95 @@ class _CuratedProjectMeta {
   final String category;
   final String description;
   final String? playStoreUrl;
+  final String? appStoreUrl;
   final String? imageAsset;
   final List<String> highlights;
   final List<String> techStack;
+  final List<String> galleryAssets;
 
   const _CuratedProjectMeta({
     required this.displayTitle,
     required this.category,
     required this.description,
     this.playStoreUrl,
+    this.appStoreUrl,
     this.imageAsset,
     this.highlights = const [],
     this.techStack = const [],
+    this.galleryAssets = const [],
   });
 }
 
+const _discoverIslamMeta = _CuratedProjectMeta(
+  displayTitle: 'Discover Islam',
+  category: 'Islamic Learning App',
+  description:
+      'Islam.app — Step-by-step Islamic learning & companion app published on App Store and Google Play. Includes a respectful AI smart assistant for Q&A, full Holy Quran with translations, offline reading, audio recitations & bookmarks, plus a 10-lesson New Muslim Journey.',
+  appStoreUrl:
+      'https://apps.apple.com/eg/app/discover-islam/id6844071323?l=ar',
+  playStoreUrl:
+      'https://play.google.com/store/apps/details?id=com.app.islamicappp&hl=ar',
+  imageAsset: 'assets/discover_islam_cover.jpg',
+  galleryAssets: [
+    'assets/discover_islam_cover.jpg',
+    'assets/discover_islam/home.jpg',
+    'assets/discover_islam/ai_assistant.jpg',
+    'assets/discover_islam/quran.jpg',
+    'assets/discover_islam/journey.jpg',
+  ],
+  highlights: [
+    'Smart AI Assistant for asking any question about Islam with clear, respectful answers and guided prompts',
+    'Full Holy Quran reader with translations, offline package downloads, audio recitations, and bookmarks',
+    'Structured 10-lesson New Muslim Journey tracking progress from Shahada fundamentals to daily practice',
+    'Mentor guidance and nearby Islamic center discovery, shipped live on both Apple App Store and Google Play',
+  ],
+  techStack: [
+    'Flutter',
+    'Clean Architecture',
+    'BLoC / Cubit',
+    'AI Assistant',
+    'Offline Quran & Audio',
+    'iOS & Android',
+    'Arabic RTL',
+  ],
+);
+
+const _serv5HubMeta = _CuratedProjectMeta(
+  displayTitle: 'Serv5 Hub',
+  category: 'Workforce & HR Platform',
+  description:
+      'Enterprise Workforce & HR Management app published on the App Store. Unifies GPS-verified attendance check-in/out, real-time shift timers, attendance history & analytics, leave/permission requests, priority task tracking, and Arabic/English dark & light themes.',
+  appStoreUrl: 'https://apps.apple.com/eg/app/serv5-hub/id6846438142?l=ar',
+  imageAsset: 'assets/serv5_hub_cover.jpg',
+  galleryAssets: [
+    'assets/serv5_hub_cover.jpg',
+    'assets/serv5_hub/home.jpg',
+    'assets/serv5_hub/attendance_details.jpg',
+    'assets/serv5_hub/attendance_history.jpg',
+    'assets/serv5_hub/tasks.jpg',
+    'assets/serv5_hub/login.jpg',
+  ],
+  highlights: [
+    'Geofenced GPS check-in & check-out with live shift timer, branch distance verification, and device/network validation',
+    'Daily attendance timeline and filterable historical attendance analytics across presence, delays, leaves, and work hours',
+    'Leave and permission request workflows plus priority-based task workspace (Urgent, High, Medium, Low)',
+    'Bilingual Arabic RTL & English localization, animated Dark/Light themes, FCM push notifications, and PDF reporting',
+  ],
+  techStack: [
+    'Flutter',
+    'BLoC / Cubit',
+    'Clean Architecture',
+    'GoRouter',
+    'Dio',
+    'Geolocator',
+    'FCM',
+    'Arabic RTL & EN',
+  ],
+);
+
 const Map<String, _CuratedProjectMeta> _curatedMeta = {
+  'serv5-hub': _serv5HubMeta,
+  'serv5_hub': _serv5HubMeta,
   'workwise': _CuratedProjectMeta(
     displayTitle: 'WorkWise',
     category: 'Enterprise HR App',
@@ -49,6 +122,38 @@ const Map<String, _CuratedProjectMeta> _curatedMeta = {
       'GetIt',
     ],
   ),
+  'personal_expense_tracker': _CuratedProjectMeta(
+    displayTitle: 'AMizan',
+    category: 'Personal Finance App',
+    description:
+        'Offline-First Personal Finance & Freelance Projects Tracker: Manual salary/financial periods that preserve real balance, daily expense & income tracking, fl_chart analytics, isolated client project vaults (receivables & team payouts), budgets, savings goals, recurring rules, JSON backup/restore, Arabic CSV export, and biometric lock.',
+    imageAsset: 'assets/amizan_cover.jpg',
+    galleryAssets: [
+      'assets/amizan_cover.jpg',
+      'assets/amizan/home.jpg',
+      'assets/amizan/analytics.jpg',
+      'assets/amizan/projects.jpg',
+      'assets/amizan/add_transaction.jpg',
+    ],
+    highlights: [
+      'Manual financial periods (e.g. salary cycles) with atomic DB reset carrying over the real accumulated balance',
+      'Isolated Freelance Projects Vault tracking client receivables, team/partner payouts, and net profit separately from personal balance',
+      'Interactive fl_chart donut charts, category spending progress bars, and period-over-period comparisons',
+      'Offline-first Drift (SQLite) database storing money in integer minor units (piasters) with zero backend dependency',
+      'Custom categories, period budgets with 80%/100% alerts, savings goals, and idempotent recurring transaction rules',
+      'Schema-validated JSON backup/restore, Excel-ready Arabic UTF-8 BOM CSV export, and optional biometric lock (local_auth)',
+    ],
+    techStack: [
+      'Flutter',
+      'Drift / SQLite',
+      'BLoC / Cubit',
+      'Clean Architecture',
+      'fl_chart',
+      'GetIt',
+      'Biometrics',
+      'Arabic RTL & EN',
+    ],
+  ),
   'rental_hub': _CuratedProjectMeta(
     displayTitle: 'Rental Hub',
     category: 'Sharing Platform',
@@ -70,43 +175,44 @@ const Map<String, _CuratedProjectMeta> _curatedMeta = {
       'Arabic RTL',
     ],
   ),
-  'trendora': _CuratedProjectMeta(
-    displayTitle: 'Trendora',
-    category: 'E-Commerce App',
-    description:
-        'E-Commerce Application: Product browsing, category filtering, shopping cart using Cubit, Dio, and feature-based architecture.',
-    highlights: [
-      'Modular feature-based codebase separating catalog, filters, and cart flows',
-      'Reactive category filtering and real-time shopping cart state via Cubit',
-      'Typed Dio networking layer with unified error handling and pagination support',
-    ],
-    techStack: [
-      'Flutter',
-      'Cubit',
-      'Dio',
-      'REST API',
-      'Feature-Based',
-    ],
-  ),
-  'cosmetics_app': _CuratedProjectMeta(
-    displayTitle: 'Cosmetics App',
-    category: 'Store & Delivery',
-    description:
-        'Store and Delivery Application: Shopping and checkout, Google Maps pickup/delivery, Dio, and BLoC.',
-    highlights: [
-      'End-to-end storefront browsing, cart management, and checkout workflow',
-      'Interactive Google Maps integration for pickup and delivery address selection',
-      'Predictable BLoC state transitions backed by Dio API integration',
-    ],
-    techStack: [
-      'Flutter',
-      'BLoC',
-      'Google Maps',
-      'Dio',
-      'REST API',
-    ],
-  ),
+  'islamic_app': _discoverIslamMeta,
+  'discover_islam': _discoverIslamMeta,
 };
+
+/// Curated showcase projects that are included even if not yet published as a
+/// public GitHub repository (automatically merged if a matching repo appears).
+final List<ProjectModel> _standaloneCuratedProjects = [
+  ProjectModel(
+    name: 'islamic_app',
+    displayTitle: _discoverIslamMeta.displayTitle,
+    category: _discoverIslamMeta.category,
+    description: _discoverIslamMeta.description,
+    language: 'Dart',
+    htmlUrl: '',
+    fork: false,
+    appStoreUrl: _discoverIslamMeta.appStoreUrl,
+    playStoreUrl: _discoverIslamMeta.playStoreUrl,
+    imageAsset: _discoverIslamMeta.imageAsset,
+    galleryAssets: _discoverIslamMeta.galleryAssets,
+    highlights: _discoverIslamMeta.highlights,
+    techStack: _discoverIslamMeta.techStack,
+  ),
+  ProjectModel(
+    name: 'serv5-hub',
+    displayTitle: _serv5HubMeta.displayTitle,
+    category: _serv5HubMeta.category,
+    description: _serv5HubMeta.description,
+    language: 'Dart',
+    htmlUrl: 'https://github.com/AliMoo-space/serv5-hub',
+    fork: false,
+    appStoreUrl: _serv5HubMeta.appStoreUrl,
+    playStoreUrl: _serv5HubMeta.playStoreUrl,
+    imageAsset: _serv5HubMeta.imageAsset,
+    galleryAssets: _serv5HubMeta.galleryAssets,
+    highlights: _serv5HubMeta.highlights,
+    techStack: _serv5HubMeta.techStack,
+  ),
+];
 
 class ProjectsRepository {
   final ApiConsumer apiConsumer;
@@ -116,10 +222,23 @@ class ProjectsRepository {
   static const Set<String> _excludedRepoNames = {
     'cinema_booking',
     'el-hamaky_store',
+    'trendora',
+    'cosmetics_app',
     'portfolio_',
     'test',
     'alimo8',
   };
+
+  /// Explicit curated showcase order for flagship projects.
+  static const List<String> _curatedOrder = [
+    'islamic_app',
+    'discover_islam',
+    'serv5-hub',
+    'serv5_hub',
+    'personal_expense_tracker',
+    'workwise',
+    'rental_hub',
+  ];
 
   ProjectsRepository({required this.apiConsumer});
 
@@ -138,12 +257,15 @@ class ProjectsRepository {
                   description: rawModel.description.isNotEmpty
                       ? rawModel.description
                       : meta.description,
+                  language: rawModel.language ?? 'Dart',
                   playStoreUrl: meta.playStoreUrl,
+                  appStoreUrl: meta.appStoreUrl,
                   imageAsset: meta.imageAsset,
                   category: meta.category,
                   displayTitle: meta.displayTitle,
                   highlights: meta.highlights,
                   techStack: meta.techStack,
+                  galleryAssets: meta.galleryAssets,
                 );
               }
               return rawModel;
@@ -167,25 +289,31 @@ class ProjectsRepository {
           return true;
         }).toList();
 
-        final curatedProjects = relevantProjects
-            .where((p) => _curatedMeta.containsKey(p.name.toLowerCase()))
-            .toList();
-        final otherRelevant = relevantProjects
-            .where((p) => !_curatedMeta.containsKey(p.name.toLowerCase()))
-            .toList();
-
-        const maxDisplayLimit = 6;
-        final availableSlots = maxDisplayLimit - curatedProjects.length;
-        final selectedOthers = otherRelevant
-            .take(availableSlots > 0 ? availableSlots : 0)
+        final existingNames = relevantProjects
+            .map((p) => p.name.toLowerCase().trim())
             .toSet();
-
-        return relevantProjects
-            .where(
-              (p) => curatedProjects.contains(p) || selectedOthers.contains(p),
-            )
-            .take(maxDisplayLimit)
+        final missingStandalone = _standaloneCuratedProjects
+            .where((p) => !existingNames.contains(p.name.toLowerCase().trim()))
             .toList();
+
+        final combinedRelevant = [...relevantProjects, ...missingStandalone];
+
+        final curatedProjects = combinedRelevant
+            .where((p) => _curatedMeta.containsKey(p.name.toLowerCase()))
+            .toList()
+          ..sort((a, b) {
+            final idxA = _curatedOrder.indexOf(a.name.toLowerCase().trim());
+            final idxB = _curatedOrder.indexOf(b.name.toLowerCase().trim());
+            final rankA = idxA == -1 ? _curatedOrder.length : idxA;
+            final rankB = idxB == -1 ? _curatedOrder.length : idxB;
+            return rankA.compareTo(rankB);
+          });
+
+        if (curatedProjects.isNotEmpty) {
+          return curatedProjects;
+        }
+
+        return combinedRelevant.take(6).toList();
       } else {
         throw const ServerException(
           'Unexpected response format from GitHub API.',

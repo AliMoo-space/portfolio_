@@ -99,6 +99,12 @@ flutter:
 
   assets:
     - assets/
+    - assets/amizan/
+    - assets/amizan_cover.jpg
+    - assets/discover_islam/
+    - assets/discover_islam_cover.jpg
+    - assets/serv5_hub/
+    - assets/serv5_hub_cover.jpg
     - assets/profile.jpg
     - assets/portrait_formal.jpg
     - assets/default_project_cover.jpg

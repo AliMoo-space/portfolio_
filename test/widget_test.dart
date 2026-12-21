@@ -17,6 +17,7 @@ import 'package:portfolio/features/portfolio/presentation/sections/contact_secti
 import 'package:portfolio/core/design_system/widgets/feedback/app_error_state.dart';
 import 'package:portfolio/features/portfolio/data/models/project_model.dart';
 import 'package:portfolio/core/design_system/theme/app_theme.dart';
+import 'package:portfolio/core/utils/external_url_launcher.dart';
 
 void main() {
   setUpAll(() async {
@@ -152,7 +153,7 @@ void main() {
 
     expect(find.text('workwise'), findsOneWidget);
     expect(find.text('Google Play'), findsWidgets);
-    expect(find.text('Forked Repo'), findsOneWidget);
+    expect(find.text('Forked Repo'), findsNothing);
     expect(find.text('Dart'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
   });
@@ -254,6 +255,263 @@ void main() {
     expect(find.text('Geofenced GPS attendance check-in'), findsOneWidget);
     expect(find.text('Open on Google Play'), findsOneWidget);
     expect(find.text('View Source on GitHub'), findsOneWidget);
+  });
+
+  testWidgets('ProjectDetailModal renders AMizan screenshot gallery tabs cleanly', (WidgetTester tester) async {
+    const amizanProject = ProjectModel(
+      name: 'personal_expense_tracker',
+      displayTitle: 'AMizan',
+      category: 'Personal Finance App',
+      description: 'Offline-first personal finance & freelance projects tracker.',
+      language: 'Dart',
+      htmlUrl: 'https://github.com/AliMoo-space/personal_expense_tracker',
+      fork: false,
+      imageAsset: 'assets/amizan_cover.jpg',
+      galleryAssets: [
+        'assets/amizan_cover.jpg',
+        'assets/amizan/home.jpg',
+        'assets/amizan/analytics.jpg',
+        'assets/amizan/projects.jpg',
+        'assets/amizan/add_transaction.jpg',
+      ],
+      highlights: ['Offline-first Drift (SQLite) database'],
+      techStack: ['Flutter', 'Drift / SQLite', 'BLoC / Cubit'],
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            child: ProjectCard(project: amizanProject),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(ProjectCard));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overview'), findsWidgets);
+    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.text('Analytics'), findsOneWidget);
+    expect(find.text('Projects Vault'), findsOneWidget);
+
+    await tester.tap(find.text('Analytics'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Discover Islam card and modal display clickable App Store and Google Play links and gallery', (WidgetTester tester) async {
+    final launchedUrls = <String>[];
+    debugExternalUrlLauncherOverride = (url) async {
+      launchedUrls.add(url);
+      return true;
+    };
+    addTearDown(() => debugExternalUrlLauncherOverride = null);
+
+    const appStoreUrl =
+        'https://apps.apple.com/eg/app/discover-islam/id6844071323?l=ar';
+    const playStoreUrl =
+        'https://play.google.com/store/apps/details?id=com.app.islamicappp&hl=ar';
+
+    const discoverIslam = ProjectModel(
+      name: 'islamic_app',
+      displayTitle: 'Discover Islam',
+      category: 'Islamic Learning App',
+      description: 'Islam.app — Step-by-step Islamic learning & companion app.',
+      language: 'Dart',
+      htmlUrl: '',
+      fork: false,
+      appStoreUrl: appStoreUrl,
+      playStoreUrl: playStoreUrl,
+      imageAsset: 'assets/discover_islam_cover.jpg',
+      galleryAssets: [
+        'assets/discover_islam_cover.jpg',
+        'assets/discover_islam/home.jpg',
+        'assets/discover_islam/ai_assistant.jpg',
+        'assets/discover_islam/quran.jpg',
+        'assets/discover_islam/journey.jpg',
+      ],
+      highlights: ['Smart AI Assistant for asking any question about Islam'],
+      techStack: ['Flutter', 'Clean Architecture', 'AI Assistant'],
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 420,
+            child: ProjectCard(project: discoverIslam),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Discover Islam'), findsOneWidget);
+    expect(find.text('App Store'), findsOneWidget);
+    expect(find.text('Google Play'), findsOneWidget);
+
+    // 1. Tapping cover App Store & Google Play pills opens the stores directly without opening modal
+    await tester.tap(find.text('App Store'));
+    await tester.pumpAndSettle();
+    expect(launchedUrls, equals([appStoreUrl]));
+    expect(find.text('Open on App Store'), findsNothing);
+
+    await tester.tap(find.text('Google Play'));
+    await tester.pumpAndSettle();
+    expect(launchedUrls, equals([appStoreUrl, playStoreUrl]));
+    expect(find.text('Open on Google Play'), findsNothing);
+
+    // 2. Tapping title App Store & Google Play action icons opens the stores directly
+    await tester.tap(find.byTooltip('View on App Store'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('View on Google Play'));
+    await tester.pumpAndSettle();
+    expect(launchedUrls, equals([appStoreUrl, playStoreUrl, appStoreUrl, playStoreUrl]));
+
+    // 3. Tapping card title opens the modal, where header badges & footer buttons also work
+    await tester.tap(find.text('Discover Islam'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Open on App Store'), findsOneWidget);
+    expect(find.text('Open on Google Play'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('AI Assistant'), findsWidgets);
+    expect(find.text('Holy Quran'), findsOneWidget);
+    expect(find.text('New Muslim Journey'), findsOneWidget);
+
+    await tester.tap(find.text('Open on App Store'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open on Google Play'));
+    await tester.pumpAndSettle();
+    expect(launchedUrls.length, equals(6));
+    expect(launchedUrls[4], equals(appStoreUrl));
+    expect(launchedUrls[5], equals(playStoreUrl));
+
+    await tester.tap(find.text('Holy Quran'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('WorkWise Google Play cover pill and card button launch Play Store directly', (WidgetTester tester) async {
+    final launchedUrls = <String>[];
+    debugExternalUrlLauncherOverride = (url) async {
+      launchedUrls.add(url);
+      return true;
+    };
+    addTearDown(() => debugExternalUrlLauncherOverride = null);
+
+    const workwisePlayUrl =
+        'https://play.google.com/store/apps/details?id=com.alimohamed.workwise';
+    const workwise = ProjectModel(
+      name: 'workwise',
+      displayTitle: 'WorkWise',
+      description: 'HR Management Application',
+      language: 'Dart',
+      htmlUrl: 'https://github.com/AliMoo-space/workwise',
+      fork: true,
+      playStoreUrl: workwisePlayUrl,
+      imageAsset: 'assets/workwise.jpg',
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 420,
+            child: ProjectCard(project: workwise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Google Play'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('View on Google Play'));
+    await tester.pumpAndSettle();
+
+    expect(launchedUrls, equals([workwisePlayUrl, workwisePlayUrl]));
+    expect(find.text('Open on Google Play'), findsNothing);
+  });
+
+  testWidgets('Serv5 Hub card and modal display clickable App Store & GitHub links and gallery', (WidgetTester tester) async {
+    final launchedUrls = <String>[];
+    debugExternalUrlLauncherOverride = (url) async {
+      launchedUrls.add(url);
+      return true;
+    };
+    addTearDown(() => debugExternalUrlLauncherOverride = null);
+
+    const appStoreUrl =
+        'https://apps.apple.com/eg/app/serv5-hub/id6846438142?l=ar';
+    const githubUrl = 'https://github.com/AliMoo-space/serv5-hub';
+
+    const serv5Hub = ProjectModel(
+      name: 'serv5-hub',
+      displayTitle: 'Serv5 Hub',
+      category: 'Workforce & HR Platform',
+      description: 'Enterprise Workforce & HR Management app published on the App Store.',
+      language: 'Dart',
+      htmlUrl: githubUrl,
+      fork: false,
+      appStoreUrl: appStoreUrl,
+      imageAsset: 'assets/serv5_hub_cover.jpg',
+      galleryAssets: [
+        'assets/serv5_hub_cover.jpg',
+        'assets/serv5_hub/home.jpg',
+        'assets/serv5_hub/attendance_details.jpg',
+        'assets/serv5_hub/attendance_history.jpg',
+        'assets/serv5_hub/tasks.jpg',
+        'assets/serv5_hub/login.jpg',
+      ],
+      highlights: ['Geofenced GPS check-in & check-out with live shift timer'],
+      techStack: ['Flutter', 'BLoC / Cubit', 'GoRouter'],
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 420,
+            child: ProjectCard(project: serv5Hub),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Serv5 Hub'), findsOneWidget);
+    expect(find.text('App Store'), findsOneWidget);
+
+    await tester.tap(find.text('App Store'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('View on App Store'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('View on GitHub'));
+    await tester.pumpAndSettle();
+    expect(launchedUrls, equals([appStoreUrl, appStoreUrl, githubUrl]));
+
+    await tester.tap(find.text('Serv5 Hub'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Open on App Store'), findsOneWidget);
+    expect(find.text('View Source on GitHub'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Attendance'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
+    expect(find.text('Tasks'), findsOneWidget);
+
+    await tester.tap(find.text('Open on App Store'));
+    await tester.pumpAndSettle();
+    expect(launchedUrls.last, equals(appStoreUrl));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('StudioIntroOverlay renders AM monogram sweep and dismisses cleanly', (WidgetTester tester) async {

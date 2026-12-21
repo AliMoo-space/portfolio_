@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/design_system/colors/app_colors.dart';
 import '../../../../core/design_system/spacing/app_radius.dart';
@@ -16,6 +15,7 @@ import '../../../../core/design_system/widgets/feedback/app_loader.dart';
 import '../../../../core/design_system/widgets/layout/app_card.dart';
 import '../../../../core/design_system/widgets/text/app_text.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/utils/external_url_launcher.dart';
 import '../../data/models/project_model.dart';
 import '../cubit/projects_cubit.dart';
 import '../cubit/projects_state.dart';
@@ -46,21 +46,36 @@ class _ProjectsSectionState extends State<ProjectsSection> {
     super.dispose();
   }
 
-  Future<void> _openAllProjects() async {
-    final uri = Uri.parse('https://github.com/AliMoo-space?tab=repositories');
-    try {
-      await launchUrl(uri, mode: LaunchMode.platformDefault);
-    } catch (e) {
-      debugPrint('Could not launch $uri');
-    }
-  }
+  Future<void> _openAllProjects() =>
+      openExternalUrl('https://github.com/AliMoo-space?tab=repositories');
 
   int _projectPriority(ProjectModel project) {
-    if (project.playStoreUrl != null && project.imageAsset != null) return 0;
-    if (project.playStoreUrl != null) return 1;
-    if (project.imageAsset != null) return 2;
-    if (project.highlights.isNotEmpty) return 3;
-    return 4;
+    final key = project.name.toLowerCase().trim();
+    switch (key) {
+      case 'islamic_app':
+      case 'discover_islam':
+        return 0;
+      case 'serv5-hub':
+      case 'serv5_hub':
+        return 1;
+      case 'personal_expense_tracker':
+        return 2;
+      case 'workwise':
+        return 3;
+      case 'rental_hub':
+        return 4;
+    }
+
+    final hasBothStores =
+        project.playStoreUrl != null && project.appStoreUrl != null;
+    final hasAnyStore =
+        project.playStoreUrl != null || project.appStoreUrl != null;
+    if (hasBothStores && project.imageAsset != null) return 10;
+    if (hasAnyStore && project.imageAsset != null) return 11;
+    if (hasAnyStore) return 12;
+    if (project.imageAsset != null) return 13;
+    if (project.highlights.isNotEmpty) return 14;
+    return 15;
   }
 
   @override
@@ -268,6 +283,12 @@ IconData _iconForProject(String name) {
   if (lower.contains('expense') || lower.contains('finance')) {
     return Icons.account_balance_wallet_outlined;
   }
+  if (lower.contains('serv5') || lower.contains('workwise')) {
+    return Icons.badge_outlined;
+  }
+  if (lower.contains('islam') || lower.contains('discover')) {
+    return Icons.mosque_outlined;
+  }
   if (lower.contains('design') || lower.contains('ui')) {
     return Icons.design_services_outlined;
   }
@@ -296,13 +317,43 @@ class ProjectCard extends StatefulWidget {
 class _ProjectCardState extends State<ProjectCard> {
   bool _isHovered = false;
 
-  Future<void> _launchURL(String url) async {
-    final uri = Uri.parse(url);
-    try {
-      await launchUrl(uri, mode: LaunchMode.platformDefault);
-    } catch (e) {
-      debugPrint('Could not launch $url');
-    }
+  Future<void> _launchURL(String url) => openExternalUrl(url);
+
+  List<Widget> _buildActionButtons(bool isDark) {
+    final buttons = <Widget>[
+      if (widget.project.appStoreUrl != null)
+        _ProjectActionButton(
+          icon: FontAwesomeIcons.appStoreIos,
+          tooltip: 'View on App Store',
+          isDark: isDark,
+          hoverAccentColor: AppColors.storeBlue(isDark),
+          onTap: () => _launchURL(widget.project.appStoreUrl!),
+        ),
+      if (widget.project.playStoreUrl != null)
+        _ProjectActionButton(
+          icon: FontAwesomeIcons.googlePlay,
+          tooltip: 'View on Google Play',
+          isDark: isDark,
+          hoverAccentColor: AppColors.playStoreEmerald,
+          onTap: () => _launchURL(widget.project.playStoreUrl!),
+        ),
+      if (widget.project.htmlUrl.isNotEmpty)
+        _ProjectActionButton(
+          icon: FontAwesomeIcons.github,
+          tooltip: 'View on GitHub',
+          isDark: isDark,
+          onTap: () => _launchURL(widget.project.htmlUrl),
+        ),
+    ];
+
+    if (buttons.isEmpty) return const [];
+
+    return [
+      for (int i = 0; i < buttons.length; i++) ...[
+        if (i > 0) const Gap(6),
+        buttons[i],
+      ],
+    ];
   }
 
   Widget _buildDefaultCoverImage() {
@@ -396,16 +447,36 @@ class _ProjectCardState extends State<ProjectCard> {
             child: Container(height: 1, color: AppColors.hairline(isDark)),
           ),
 
-          // Top-left badge: Google Play (for published Play Store apps) or Category pill
-          if (widget.project.playStoreUrl != null)
-            const Positioned(
+          // Top-left clickable store badges (App Store / Google Play) or Category pill
+          if (widget.project.appStoreUrl != null ||
+              widget.project.playStoreUrl != null)
+            Positioned(
               top: 12,
               left: 12,
-              child: _FloatingPillBadge(
-                icon: Icons.shop_rounded,
-                label: 'Google Play',
-                backgroundColor: AppColors.playStoreEmerald,
-                foregroundColor: Colors.white,
+              right: 12,
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  if (widget.project.appStoreUrl != null)
+                    _FloatingPillBadge(
+                      icon: Icons.apple_rounded,
+                      label: 'App Store',
+                      tooltip: 'Open on App Store',
+                      backgroundColor: AppColors.appStoreBlue,
+                      foregroundColor: Colors.white,
+                      onTap: () => _launchURL(widget.project.appStoreUrl!),
+                    ),
+                  if (widget.project.playStoreUrl != null)
+                    _FloatingPillBadge(
+                      icon: Icons.shop_rounded,
+                      label: 'Google Play',
+                      tooltip: 'Open on Google Play',
+                      backgroundColor: AppColors.playStoreEmerald,
+                      foregroundColor: Colors.white,
+                      onTap: () => _launchURL(widget.project.playStoreUrl!),
+                    ),
+                ],
               ),
             )
           else
@@ -418,20 +489,6 @@ class _ProjectCardState extends State<ProjectCard> {
                 backgroundColor: AppColors.darkCanvas.withValues(alpha: 0.80),
                 foregroundColor: AppColors.darkTextPrimary,
                 iconColor: AppColors.studioTealBright,
-                borderColor: Colors.white.withValues(alpha: 0.14),
-              ),
-            ),
-
-          // Top-right badge for collaborative forks
-          if (widget.project.fork)
-            Positioned(
-              top: 12,
-              right: 12,
-              child: _FloatingPillBadge(
-                icon: Icons.fork_right_rounded,
-                label: 'Forked Repo',
-                backgroundColor: AppColors.darkCanvas.withValues(alpha: 0.80),
-                foregroundColor: AppColors.darkTextSecondary,
                 borderColor: Colors.white.withValues(alpha: 0.14),
               ),
             ),
@@ -526,25 +583,7 @@ class _ProjectCardState extends State<ProjectCard> {
                             ),
                           ),
                           const Gap(AppSpacing.space8),
-                          if (widget.project.playStoreUrl != null) ...[
-                            _ProjectActionButton(
-                              icon: FontAwesomeIcons.googlePlay,
-                              tooltip: 'View on Google Play',
-                              isDark: isDark,
-                              onTap: () => _launchURL(
-                                widget.project.playStoreUrl!,
-                              ),
-                            ),
-                            const Gap(6),
-                          ],
-                          if (widget.project.htmlUrl.isNotEmpty)
-                            _ProjectActionButton(
-                              icon: FontAwesomeIcons.github,
-                              tooltip: 'View on GitHub',
-                              isDark: isDark,
-                              onTap: () =>
-                                  _launchURL(widget.project.htmlUrl),
-                            ),
+                          ..._buildActionButtons(isDark),
                         ],
                       ),
 
@@ -661,48 +700,112 @@ class _ProjectCardState extends State<ProjectCard> {
   }
 }
 
-class _FloatingPillBadge extends StatelessWidget {
+class _FloatingPillBadge extends StatefulWidget {
   final IconData icon;
   final String label;
+  final String? tooltip;
   final Color backgroundColor;
   final Color foregroundColor;
   final Color? iconColor;
   final Color? borderColor;
+  final VoidCallback? onTap;
 
   const _FloatingPillBadge({
     required this.icon,
     required this.label,
     required this.backgroundColor,
     required this.foregroundColor,
+    this.tooltip,
     this.iconColor,
     this.borderColor,
+    this.onTap,
   });
 
   @override
+  State<_FloatingPillBadge> createState() => _FloatingPillBadgeState();
+}
+
+class _FloatingPillBadgeState extends State<_FloatingPillBadge> {
+  bool _isHovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
+    final isInteractive = widget.onTap != null;
+    final badge = AnimatedContainer(
+      duration: const Duration(milliseconds: 140),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: _isHovered && isInteractive
+            ? widget.backgroundColor.withValues(alpha: 0.90)
+            : widget.backgroundColor,
         borderRadius: BorderRadius.circular(AppRadius.radius8),
-        border: borderColor != null ? Border.all(color: borderColor!) : null,
+        border: widget.borderColor != null
+            ? Border.all(color: widget.borderColor!)
+            : (isInteractive
+                ? Border.all(
+                    color: Colors.white.withValues(
+                      alpha: _isHovered ? 0.55 : 0.22,
+                    ),
+                  )
+                : null),
+        boxShadow: isInteractive
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(
+                    alpha: _isHovered ? 0.34 : 0.22,
+                  ),
+                  blurRadius: _isHovered ? 10 : 6,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12.5, color: iconColor ?? foregroundColor),
+          Icon(
+            widget.icon,
+            size: 12.5,
+            color: widget.iconColor ?? widget.foregroundColor,
+          ),
           const Gap(5),
           AppText(
-            label,
+            widget.label,
             style: AppTextStyles.labelSmall.copyWith(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: foregroundColor,
+              color: widget.foregroundColor,
             ),
           ),
+          if (isInteractive) ...[
+            const Gap(3),
+            Icon(
+              Icons.north_east_rounded,
+              size: 11,
+              color: widget.foregroundColor.withValues(alpha: 0.85),
+            ),
+          ],
         ],
       ),
     );
+
+    if (!isInteractive) return badge;
+
+    final interactive = MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: badge,
+      ),
+    );
+
+    if (widget.tooltip != null) {
+      return Tooltip(message: widget.tooltip!, child: interactive);
+    }
+    return interactive;
   }
 }
 
@@ -710,6 +813,7 @@ class _ProjectActionButton extends StatefulWidget {
   final dynamic icon;
   final String tooltip;
   final bool isDark;
+  final Color? hoverAccentColor;
   final VoidCallback onTap;
 
   const _ProjectActionButton({
@@ -717,6 +821,7 @@ class _ProjectActionButton extends StatefulWidget {
     required this.tooltip,
     required this.isDark,
     required this.onTap,
+    this.hoverAccentColor,
   });
 
   @override
@@ -728,6 +833,7 @@ class _ProjectActionButtonState extends State<_ProjectActionButton> {
 
   @override
   Widget build(BuildContext context) {
+    final accent = widget.hoverAccentColor ?? AppColors.brand(widget.isDark);
     return Tooltip(
       message: widget.tooltip,
       child: MouseRegion(
@@ -735,28 +841,29 @@ class _ProjectActionButtonState extends State<_ProjectActionButton> {
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            width: 32,
-            height: 32,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               color: _isHovered
-                  ? AppColors.brandTint(widget.isDark)
+                  ? accent.withValues(alpha: widget.isDark ? 0.18 : 0.12)
                   : AppColors.panel(widget.isDark),
               borderRadius: BorderRadius.circular(AppRadius.radius8),
               border: Border.all(
                 color: _isHovered
-                    ? AppColors.brandBorder(widget.isDark)
+                    ? accent.withValues(alpha: 0.55)
                     : AppColors.hairline(widget.isDark),
               ),
             ),
             child: Center(
               child: FaIcon(
                 widget.icon,
-                size: 13.5,
+                size: 14.0,
                 color: _isHovered
-                    ? AppColors.brand(widget.isDark)
+                    ? accent
                     : AppColors.inkMuted(widget.isDark),
               ),
             ),

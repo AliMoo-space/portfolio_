@@ -30,6 +30,8 @@ final class AppColors {
   static const Color whatsAppGreen = Color(0xFF1FAF58);
   static const Color linkedInBlue = Color(0xFF0A66C2);
   static const Color playStoreEmerald = Color(0xFF0F8A64);
+  static const Color appStoreBlue = Color(0xFF0071E3);
+  static const Color appStoreBlueBright = Color(0xFF4DA3FF);
 
   // ===========================================================================
   // Dark Mode — Anodized Graphite Studio
@@ -118,6 +120,9 @@ final class AppColors {
   static Color brassTint(bool isDark) => brass(isDark).withValues(
         alpha: isDark ? 0.14 : 0.10,
       );
+
+  static Color storeBlue(bool isDark) =>
+      isDark ? appStoreBlueBright : appStoreBlue;
 
   // ===========================================================================
   // Semantic & Core Aliases (Preserves Compatibility Across Core Widgets)
