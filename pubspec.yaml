@@ -100,6 +100,11 @@ flutter:
   assets:
     - assets/
     - assets/profile.jpg
+    - assets/portrait_formal.jpg
+    - assets/default_project_cover.jpg
+    - assets/IMG_6021.jpeg
+    - assets/workwise.jpg
+    - assets/rental_hub.png
     - assets/icon/
 
   # To add assets to your application, add an assets section, like this:

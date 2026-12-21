@@ -23,6 +23,10 @@ class ErrorMessage {
       case DioExceptionType.receiveTimeout:
         return 'Server is taking too long to respond. Please try again.';
 
+      // Fix: Handle DioExceptionType.transformTimeout added in Dio 5.11.
+      case DioExceptionType.transformTimeout:
+        return 'Request processing timed out. Please try again.';
+
       case DioExceptionType.connectionError:
         return 'Unable to connect to the server. Please check your internet connection.';
 

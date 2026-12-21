@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:gap/gap.dart';
 
 import '../../../../core/design_system/colors/app_colors.dart';
 import '../../../../core/design_system/spacing/app_radius.dart';
 import '../../../../core/design_system/spacing/app_spacing.dart';
 import '../../../../core/design_system/typography/app_text_styles.dart';
-import '../../../../core/design_system/widgets/layout/app_card.dart';
 import '../../../../core/design_system/widgets/text/app_text.dart';
+import '../widgets/studio_layout.dart';
 
 class SkillCategory {
   final String title;
@@ -26,7 +26,7 @@ class SkillsSection extends StatelessWidget {
 
   final List<Map<String, dynamic>> featuredSkills = const [
     {'name': 'Flutter', 'icon': Icons.flutter_dash, 'isFa': false},
-    {'name': 'Dart', 'icon': Icons.code, 'isFa': false},
+    {'name': 'Dart', 'icon': Icons.code_rounded, 'isFa': false},
     {'name': 'BLoC / Cubit', 'icon': Icons.bolt_rounded, 'isFa': false},
     {
       'name': 'Clean Architecture',
@@ -39,14 +39,10 @@ class SkillsSection extends StatelessWidget {
       'icon': Icons.local_fire_department_rounded,
       'isFa': false,
     },
-    {
-      'name': 'Git & GitHub',
-      'icon': FontAwesomeIcons.github,
-      'isFa': true,
-    },
+    {'name': 'Git & GitHub', 'icon': FontAwesomeIcons.github, 'isFa': true},
     {
       'name': 'Google Maps & GPS',
-      'icon': Icons.location_on_rounded,
+      'icon': Icons.location_on_outlined,
       'isFa': false,
     },
   ];
@@ -120,334 +116,187 @@ class SkillsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isMobile = size.width < 640;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final disableAnimations = MediaQuery.of(context).disableAnimations;
+    final width = MediaQuery.sizeOf(context).width;
+    final isMobile = StudioLayout.isMobile(width);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final verticalPad = StudioLayout.sectionVerticalPadding(width);
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile
-            ? (size.width < 360 ? 12.0 : 20.0)
-            : (size.width < 1024 ? size.width * 0.06 : size.width * 0.1),
-        vertical: isMobile ? AppSpacing.space48 : AppSpacing.space72,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(context, isMobile, isDarkMode, disableAnimations),
-          const SizedBox(height: AppSpacing.space16),
-          _buildPill(isDarkMode, disableAnimations),
-          SizedBox(height: isMobile ? AppSpacing.space32 : AppSpacing.space40),
-          _buildSubSectionHeader(
-            label: 'FEATURED CORE STACK',
-            icon: Icons.stars_rounded,
-            isDarkMode: isDarkMode,
-            disableAnimations: disableAnimations,
-          ),
-          const SizedBox(height: AppSpacing.space20),
-          _buildFeaturedGrid(isMobile, isDarkMode, disableAnimations),
-          SizedBox(height: isMobile ? AppSpacing.space32 : AppSpacing.space48),
-          _buildSubSectionHeader(
-            label: 'DOMAINS & COMPETENCIES',
-            icon: Icons.hub_rounded,
-            badge: '31 Technologies',
-            isDarkMode: isDarkMode,
-            disableAnimations: disableAnimations,
-          ),
-          const SizedBox(height: AppSpacing.space20),
-          _buildCategorizedSkills(
-            context,
-            isMobile,
-            isDarkMode,
-            disableAnimations,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader(
-    BuildContext context,
-    bool isMobile,
-    bool isDarkMode,
-    bool disableAnimations,
-  ) {
-    final titleWidget = ShaderMask(
-      shaderCallback: (bounds) => AppColors.heroGradient.createShader(
-        Rect.fromLTWH(0, 0, bounds.width, bounds.height),
-      ),
-      child: AppText(
-        'My Skills',
-        style: AppTextStyles.sectionTitle(context),
-        color: Colors.white,
-      ),
-    );
-
-    final dividerWidget = Container(
-      height: 2,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.electricBlue.withValues(alpha: 0.6),
-            AppColors.royalViolet.withValues(alpha: 0.1),
-            Colors.transparent,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-      ),
-    );
-
-    final header = isMobile
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              titleWidget,
-              const SizedBox(height: AppSpacing.space12),
-              dividerWidget,
-            ],
-          )
-        : Row(
-            children: [
-              Flexible(child: titleWidget),
-              const SizedBox(width: AppSpacing.space16),
-              Expanded(child: dividerWidget),
-            ],
-          );
-
-    if (disableAnimations) return header;
-
-    return header.animate().fade(duration: 600.ms).slideX(begin: -0.05);
-  }
-
-  Widget _buildPill(bool isDarkMode, bool disableAnimations) {
-    final pill = Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space12,
-          vertical: AppSpacing.space4,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.royalViolet.withValues(
-            alpha: isDarkMode ? 0.15 : 0.08,
-          ),
-          borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-          border: Border.all(
-            color: AppColors.royalViolet.withValues(alpha: 0.3),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+      color: AppColors.canvas(isDark),
+      padding: EdgeInsets.symmetric(vertical: verticalPad),
+      child: StudioContainer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(
-              Icons.code_rounded,
-              size: 16,
-              color: AppColors.royalViolet,
+            const StudioSectionHeader(
+              title: 'Technical Stack',
+              subtitle:
+                  'Core frameworks, architecture patterns, and production tools I work with daily.',
             ),
-            const SizedBox(width: AppSpacing.space8),
-            Flexible(
-              child: AppText(
-                'Core Tech Stack & Engineering Competencies',
-                style: AppTextStyles.labelMedium.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-                color: AppColors.royalViolet,
-                fontWeight: FontWeight.w600,
-                overflow: TextOverflow.ellipsis,
+            Gap(isMobile ? AppSpacing.space24 : AppSpacing.space40),
+
+            // Core Stack Compact Strip
+            AppText(
+              'Core stack',
+              style: AppTextStyles.monoMeta(
+                fontSize: 12.0,
+                color: AppColors.brand(isDark),
               ),
             ),
+            const Gap(AppSpacing.space12),
+            _buildFeaturedGrid(isMobile),
+
+            Gap(isMobile ? AppSpacing.space32 : AppSpacing.space40),
+
+            // Categorized Competencies Matrix
+            Wrap(
+              spacing: AppSpacing.space12,
+              runSpacing: AppSpacing.space4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                AppText(
+                  'Domains & competencies',
+                  style: AppTextStyles.monoMeta(
+                    fontSize: 12.0,
+                    color: AppColors.brand(isDark),
+                  ),
+                ),
+                AppText(
+                  '31 technologies',
+                  style: AppTextStyles.monoMeta(
+                    fontSize: 12.0,
+                    color: AppColors.inkSubtle(isDark),
+                  ),
+                ),
+              ],
+            ),
+            const Gap(AppSpacing.space12),
+            _buildCategorizedMatrix(isDark),
           ],
         ),
       ),
     );
-
-    if (disableAnimations) return pill;
-
-    return pill.animate(delay: 100.ms).fade(duration: 500.ms);
   }
 
-  Widget _buildSubSectionHeader({
-    required String label,
-    required IconData icon,
-    String? badge,
-    required bool isDarkMode,
-    required bool disableAnimations,
-  }) {
-    final widget = Row(
-      children: [
-        Container(
-          width: 3,
-          height: 18,
-          decoration: BoxDecoration(
-            gradient: AppColors.heroGradient,
-            borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.space8),
-        Icon(
-          icon,
-          size: 17,
-          color: isDarkMode ? AppColors.cyanAccent : AppColors.electricBlue,
-        ),
-        const SizedBox(width: AppSpacing.space8),
-        Expanded(
-          child: AppText(
-            label,
-            style: AppTextStyles.labelMedium.copyWith(
-              fontSize: 13.0,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.3,
-            ),
-            color: isDarkMode ? AppColors.cyanAccent : AppColors.electricBlue,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        if (badge != null) ...[
-          const SizedBox(width: AppSpacing.space4),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 7,
-              vertical: AppSpacing.space2,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.royalViolet.withValues(
-                alpha: isDarkMode ? 0.2 : 0.08,
-              ),
-              borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-              border: Border.all(
-                color: AppColors.royalViolet.withValues(alpha: 0.3),
-              ),
-            ),
-            child: AppText(
-              badge,
-              style: AppTextStyles.labelSmall.copyWith(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-              ),
-              color: isDarkMode ? const Color(0xFFE2E8F0) : AppColors.royalViolet,
-            ),
-          ),
-        ],
-      ],
-    );
-
-    if (disableAnimations) return widget;
-
-    return widget.animate().fade(duration: 400.ms);
-  }
-
-  Widget _buildFeaturedGrid(
-    bool isMobile,
-    bool isDarkMode,
-    bool disableAnimations,
-  ) {
+  Widget _buildFeaturedGrid(bool isMobile) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final totalWidth = constraints.maxWidth;
-        final int crossAxisCount = totalWidth >= 780 ? 4 : 2;
-        final double mainAxisExtent = crossAxisCount == 4
-            ? 152.0
-            : (totalWidth < 360 ? 150.0 : 148.0);
+        final int columns =
+            totalWidth >= 920 ? 4 : (totalWidth >= 480 ? 2 : 1);
 
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            crossAxisSpacing: AppSpacing.space16,
-            mainAxisSpacing: AppSpacing.space16,
-            mainAxisExtent: mainAxisExtent,
-          ),
-          itemCount: featuredSkills.length,
-          itemBuilder: (context, index) {
-            final skill = featuredSkills[index];
-            final card = SkillCard(
-              name: skill['name'] as String,
-              icon: skill['icon'],
-              isFa: skill['isFa'] ?? false,
-            );
-
-            if (disableAnimations) return card;
-
-            return card
-                .animate(delay: (60 * index).ms)
-                .fade(duration: 400.ms)
-                .scale(begin: const Offset(0.94, 0.94));
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildCategorizedSkills(
-    BuildContext context,
-    bool isMobile,
-    bool isDarkMode,
-    bool disableAnimations,
-  ) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final totalWidth = constraints.maxWidth;
-
-        if (totalWidth < 680) {
-          // Mobile: Vertical flow for clean, non-clipped cards with zero wasted space
+        if (columns == 1) {
           return Column(
-            children: categories.asMap().entries.map((entry) {
-              final index = entry.key;
-              final category = entry.value;
-              final card = Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.space16),
-                child: _CategoryCard(
-                  category: category,
-                  isDarkMode: isDarkMode,
-                  disableAnimations: disableAnimations,
+            children: featuredSkills.asMap().entries.map((entry) {
+              final isLast = entry.key == featuredSkills.length - 1;
+              final skill = entry.value;
+              return Padding(
+                padding: EdgeInsets.only(bottom: isLast ? 0 : AppSpacing.space12),
+                child: SizedBox(
+                  height: 64,
+                  child: SkillCard(
+                    name: skill['name'] as String,
+                    icon: skill['icon'],
+                    isFa: skill['isFa'] == true,
+                  ),
                 ),
               );
-
-              if (disableAnimations) return card;
-
-              return card
-                  .animate(delay: (70 * index).ms)
-                  .fade(duration: 450.ms)
-                  .slideY(begin: 0.05);
             }).toList(),
           );
         }
 
-        // Tablet & Desktop: Balanced multi-column grid with aligned height
-        final int columns = totalWidth >= 1080 ? 3 : 2;
-        final double mainAxisExtent = totalWidth >= 1080 ? 335.0 : 345.0;
+        final List<Widget> rows = [];
+        for (int i = 0; i < featuredSkills.length; i += columns) {
+          final isLastRow = i + columns >= featuredSkills.length;
+          rows.add(
+            Padding(
+              padding: EdgeInsets.only(bottom: isLastRow ? 0 : AppSpacing.space12),
+              child: Row(
+                children: [
+                  for (int col = 0; col < columns; col++) ...[
+                    if (col > 0) const Gap(AppSpacing.space12),
+                    Expanded(
+                      child: (i + col) < featuredSkills.length
+                          ? SizedBox(
+                              height: 70,
+                              child: SkillCard(
+                                name: featuredSkills[i + col]['name'] as String,
+                                icon: featuredSkills[i + col]['icon'],
+                                isFa: featuredSkills[i + col]['isFa'] == true,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+        return Column(children: rows);
+      },
+    );
+  }
 
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: AppSpacing.space20,
-            mainAxisSpacing: AppSpacing.space20,
-            mainAxisExtent: mainAxisExtent,
-          ),
-          itemCount: categories.length,
-          itemBuilder: (context, index) {
-            final category = categories[index];
-            final card = _CategoryCard(
-              category: category,
-              isDarkMode: isDarkMode,
-              disableAnimations: disableAnimations,
-            );
+  Widget _buildCategorizedMatrix(bool isDark) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final totalWidth = constraints.maxWidth;
+        final int columns =
+            totalWidth >= 960 ? 3 : (totalWidth >= 600 ? 2 : 1);
 
-            if (disableAnimations) return card;
+        if (columns == 1) {
+          return Column(
+            children: categories.asMap().entries.map((entry) {
+              final isLast = entry.key == categories.length - 1;
+              return Padding(
+                padding: EdgeInsets.only(bottom: isLast ? 0 : AppSpacing.space16),
+                child: _CategoryCard(
+                  category: entry.value,
+                  isDark: isDark,
+                ),
+              );
+            }).toList(),
+          );
+        }
 
-            return card
-                .animate(delay: (70 * index).ms)
-                .fade(duration: 450.ms)
-                .slideY(begin: 0.05);
-          },
-        );
+        // Balanced rows with intrinsic matching height — zero wasted empty space!
+        final List<Widget> rows = [];
+        for (int i = 0; i < categories.length; i += columns) {
+          final slice = categories.sublist(
+            i,
+            (i + columns) > categories.length ? categories.length : i + columns,
+          );
+          final isLastRow = i + columns >= categories.length;
+
+          rows.add(
+            Padding(
+              padding: EdgeInsets.only(bottom: isLastRow ? 0 : AppSpacing.space16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (int col = 0; col < columns; col++) ...[
+                    if (col > 0) const Gap(AppSpacing.space16),
+                    Expanded(
+                      child: col < slice.length
+                          ? RepaintBoundary(
+                              child: _CategoryCard(
+                                category: slice[col],
+                                isDark: isDark,
+                                minHeight: columns == 3 ? 216.0 : 204.0,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+
+        return Column(children: rows);
       },
     );
   }
@@ -470,133 +319,102 @@ class SkillCard extends StatefulWidget {
 }
 
 class _SkillCardState extends State<SkillCard> {
-  bool isHovered = false;
+  bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isMobile = size.width < 640;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final disableAnimations = MediaQuery.of(context).disableAnimations;
 
     return MouseRegion(
-      onEnter: (_) => setState(() => isHovered = true),
-      onExit: (_) => setState(() => isHovered = false),
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        transform: (!disableAnimations && isHovered)
-            ? Matrix4.translationValues(0.0, -5.0, 0.0)
-            : Matrix4.identity(),
-        child: AppCard(
-          borderRadius: AppRadius.radius20,
-          backgroundColor:
-              isDarkMode ? AppColors.darkCardContainer : Colors.white,
+        duration: disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.space16,
+          vertical: AppSpacing.space12,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.card(isDark),
+          borderRadius: BorderRadius.circular(AppRadius.radius12),
           border: Border.all(
-            color: isHovered
-                ? AppColors.electricBlue
-                : (isDarkMode ? AppColors.darkBorder : AppColors.outlineVariant),
-            width: isHovered ? 1.5 : 1.0,
+            color: _isHovered
+                ? AppColors.brand(isDark)
+                : AppColors.hairline(isDark),
           ),
-          boxShadow: isHovered
+          boxShadow: _isHovered
               ? [
                   BoxShadow(
-                    color: AppColors.electricBlue.withValues(
-                      alpha: isDarkMode ? 0.35 : 0.18,
+                    color: AppColors.brand(isDark).withValues(
+                      alpha: isDark ? 0.12 : 0.08,
                     ),
-                    blurRadius: 18,
+                    blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
                 ]
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(
-                      alpha: isDarkMode ? 0.22 : 0.03,
-                    ),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-          padding: EdgeInsets.symmetric(
-            horizontal: isMobile ? AppSpacing.space8 : AppSpacing.space12,
-            vertical: isMobile ? AppSpacing.space8 : AppSpacing.space12,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: isMobile ? 44 : 52,
-                height: isMobile ? 44 : 52,
-                decoration: BoxDecoration(
-                  color: isHovered
-                      ? AppColors.electricBlue.withValues(
-                          alpha: isDarkMode ? 0.22 : 0.12,
-                        )
-                      : (isDarkMode
-                            ? AppColors.darkSurface
-                            : const Color(0xFFF1F5F9)),
-                  borderRadius: BorderRadius.circular(AppRadius.radius16),
-                  border: Border.all(
-                    color: isHovered
-                        ? AppColors.electricBlue.withValues(alpha: 0.4)
-                        : (isDarkMode
-                              ? AppColors.darkBorder
-                              : Colors.transparent),
-                    width: 1,
-                  ),
-                ),
-                child: Center(
-                  child: widget.isFa
-                      ? FaIcon(
-                          widget.icon,
-                          size: isMobile ? 22 : 26,
-                          color: isHovered
-                              ? AppColors.electricBlue
-                              : (isDarkMode
-                                    ? Colors.white
-                                    : AppColors.textPrimary),
-                        )
-                      : Icon(
-                          widget.icon,
-                          size: isMobile ? 22 : 26,
-                          color: isHovered
-                              ? AppColors.electricBlue
-                              : (isDarkMode
-                                    ? Colors.white
-                                    : AppColors.textPrimary),
-                        ),
+              : (isDark
+                  ? const []
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: _isHovered
+                    ? AppColors.brandTint(isDark)
+                    : AppColors.panel(isDark),
+                borderRadius: BorderRadius.circular(AppRadius.radius8),
+                border: Border.all(
+                  color: _isHovered
+                      ? AppColors.brandBorder(isDark)
+                      : AppColors.hairline(isDark),
                 ),
               ),
-              SizedBox(height: isMobile ? AppSpacing.space8 : AppSpacing.space12),
-              AppText(
-                widget.name,
-                style: isMobile
-                    ? AppTextStyles.titleSmall.copyWith(
-                        fontSize: size.width < 360 ? 13.5 : 14.5,
-                        fontWeight: FontWeight.bold,
-                        height: 1.25,
+              child: Center(
+                child: widget.isFa
+                    ? FaIcon(
+                        widget.icon,
+                        size: 16,
+                        color: _isHovered
+                            ? AppColors.brand(isDark)
+                            : AppColors.ink(isDark),
                       )
-                    : AppTextStyles.titleMedium,
-                fontWeight: FontWeight.bold,
-                color: isHovered
-                    ? AppColors.electricBlue
-                    : (isDarkMode ? Colors.white : AppColors.textPrimary),
-                textAlign: TextAlign.center,
-                maxLines: 2,
+                    : Icon(
+                        widget.icon,
+                        size: 18,
+                        color: _isHovered
+                            ? AppColors.brand(isDark)
+                            : AppColors.ink(isDark),
+                      ),
+              ),
+            ),
+            const Gap(AppSpacing.space12),
+            Expanded(
+              child: AppText(
+                widget.name,
+                style: AppTextStyles.titleSmall.copyWith(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
+                ),
+                color: _isHovered
+                    ? AppColors.brand(isDark)
+                    : AppColors.ink(isDark),
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: AppSpacing.space4),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: isHovered ? 24 : 0,
-                height: 2,
-                decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -605,13 +423,13 @@ class _SkillCardState extends State<SkillCard> {
 
 class _CategoryCard extends StatefulWidget {
   final SkillCategory category;
-  final bool isDarkMode;
-  final bool disableAnimations;
+  final bool isDark;
+  final double? minHeight;
 
   const _CategoryCard({
     required this.category,
-    required this.isDarkMode,
-    required this.disableAnimations,
+    required this.isDark,
+    this.minHeight,
   });
 
   @override
@@ -619,248 +437,139 @@ class _CategoryCard extends StatefulWidget {
 }
 
 class _CategoryCardState extends State<_CategoryCard> {
-  bool isHovered = false;
+  bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = widget.isDark;
+    final category = widget.category;
+
     return MouseRegion(
-      onEnter: (_) => setState(() => isHovered = true),
-      onExit: (_) => setState(() => isHovered = false),
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        transform: (!widget.disableAnimations && isHovered)
-            ? Matrix4.translationValues(0.0, -4.0, 0.0)
-            : Matrix4.identity(),
-        child: AppCard(
-          backgroundColor: widget.isDarkMode
-              ? AppColors.darkCardContainer
-              : Colors.white,
-          borderRadius: AppRadius.radius20,
+        duration: MediaQuery.of(context).disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 170),
+        constraints: BoxConstraints(minHeight: widget.minHeight ?? 0),
+        decoration: BoxDecoration(
+          color: AppColors.card(isDark),
+          borderRadius: BorderRadius.circular(AppRadius.radius16),
           border: Border.all(
-            color: isHovered
-                ? AppColors.electricBlue
-                : (widget.isDarkMode
-                      ? AppColors.darkBorder
-                      : AppColors.outlineVariant),
-            width: isHovered ? 1.5 : 1.0,
+            color: _isHovered
+                ? AppColors.brand(isDark)
+                : AppColors.hairline(isDark),
           ),
-          boxShadow: isHovered
+          boxShadow: _isHovered
               ? [
                   BoxShadow(
-                    color: AppColors.electricBlue.withValues(
-                      alpha: widget.isDarkMode ? 0.25 : 0.12,
+                    color: AppColors.brand(isDark).withValues(
+                      alpha: isDark ? 0.11 : 0.07,
                     ),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
                   ),
                 ]
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(
-                      alpha: widget.isDarkMode ? 0.2 : 0.03,
-                    ),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-          padding: EdgeInsets.all(
-            (MediaQuery.of(context).size.width < 640)
-                ? AppSpacing.space16
-                : AppSpacing.space20,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
+              : (isDark
+                  ? const []
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]),
+        ),
+        padding: const EdgeInsets.all(AppSpacing.space20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
               Row(
                 children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 38,
-                    height: 38,
+                  Container(
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppRadius.radius12),
-                      color: isHovered
-                          ? AppColors.electricBlue.withValues(alpha: 0.25)
-                          : AppColors.electricBlue.withValues(
-                              alpha: widget.isDarkMode ? 0.15 : 0.08,
-                            ),
+                      color: _isHovered
+                          ? AppColors.brandTint(isDark)
+                          : AppColors.panel(isDark),
+                      borderRadius: BorderRadius.circular(AppRadius.radius8),
                       border: Border.all(
-                        color: isHovered
-                            ? AppColors.electricBlue.withValues(alpha: 0.5)
-                            : Colors.transparent,
-                        width: 1,
+                        color: _isHovered
+                            ? AppColors.brandBorder(isDark)
+                            : AppColors.hairline(isDark),
                       ),
                     ),
                     child: Icon(
-                      widget.category.icon,
-                      color: AppColors.electricBlue,
-                      size: 20,
+                      category.icon,
+                      size: 17,
+                      color: AppColors.brand(isDark),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.space12),
+                  const Gap(AppSpacing.space12),
                   Expanded(
                     child: AppText(
-                      widget.category.title,
+                      category.title,
                       style: AppTextStyles.titleSmall.copyWith(
-                        fontSize: (MediaQuery.of(context).size.width < 640)
-                            ? 15.5
-                            : 16.0,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 15.0,
+                        fontWeight: FontWeight.w700,
                       ),
-                      fontWeight: FontWeight.bold,
-                      color: isHovered
-                          ? AppColors.electricBlue
-                          : (widget.isDarkMode
-                                ? Colors.white
-                                : AppColors.textPrimary),
+                      color: AppColors.ink(isDark),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.space8),
+                  const Gap(AppSpacing.space8),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.space8,
-                      vertical: AppSpacing.space2,
+                      horizontal: 8,
+                      vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.royalViolet.withValues(
-                        alpha: widget.isDarkMode ? 0.2 : 0.08,
-                      ),
-                      borderRadius: BorderRadius.circular(
-                        AppRadius.radiusFull,
-                      ),
-                      border: Border.all(
-                        color: AppColors.royalViolet.withValues(alpha: 0.25),
-                      ),
+                      color: AppColors.panel(isDark),
+                      borderRadius: BorderRadius.circular(AppRadius.radius6),
+                      border: Border.all(color: AppColors.hairline(isDark)),
                     ),
                     child: AppText(
-                      '${widget.category.skills.length}',
-                      style: AppTextStyles.labelSmall.copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.bold,
+                      '${category.skills.length}',
+                      style: AppTextStyles.monoMeta(
+                        fontSize: 11.5,
+                        color: AppColors.inkSubtle(isDark),
                       ),
-                      color: widget.isDarkMode
-                          ? const Color(0xFFE2E8F0)
-                          : AppColors.royalViolet,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.space12),
-              Container(
-                height: 1,
-                color: widget.isDarkMode
-                    ? AppColors.darkBorder.withValues(alpha: 0.5)
-                    : AppColors.outlineVariant.withValues(alpha: 0.6),
-              ),
-              const SizedBox(height: AppSpacing.space12),
+              const Gap(AppSpacing.space16),
+              Container(height: 1, color: AppColors.hairline(isDark)),
+              const Gap(AppSpacing.space16),
               Wrap(
-                spacing: AppSpacing.space8,
-                runSpacing: AppSpacing.space8,
-                children: widget.category.skills.map((skillName) {
-                  return _SkillChip(
-                    name: skillName,
-                    isDarkMode: widget.isDarkMode,
+                spacing: 8,
+                runSpacing: 8,
+                children: category.skills.map((skillName) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.panel(isDark),
+                      borderRadius: BorderRadius.circular(AppRadius.radius8),
+                      border: Border.all(color: AppColors.hairline(isDark)),
+                    ),
+                    child: AppText(
+                      skillName,
+                      style: AppTextStyles.labelSmall.copyWith(
+                        fontSize: 12.8,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      color: AppColors.ink(isDark),
+                    ),
                   );
                 }).toList(),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SkillChip extends StatefulWidget {
-  final String name;
-  final bool isDarkMode;
-
-  const _SkillChip({
-    required this.name,
-    required this.isDarkMode,
-  });
-
-  @override
-  State<_SkillChip> createState() => _SkillChipState();
-}
-
-class _SkillChipState extends State<_SkillChip> {
-  bool isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 640;
-
-    return MouseRegion(
-      onEnter: (_) => setState(() => isHovered = true),
-      onExit: (_) => setState(() => isHovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space12,
-          vertical: isMobile ? 6.0 : AppSpacing.space4,
-        ),
-        decoration: BoxDecoration(
-          color: isHovered
-              ? AppColors.royalViolet.withValues(
-                  alpha: widget.isDarkMode ? 0.25 : 0.12,
-                )
-              : (widget.isDarkMode ? Colors.white : Colors.black).withValues(
-                  alpha: 0.05,
-                ),
-          borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-          border: Border.all(
-            color: isHovered
-                ? AppColors.royalViolet.withValues(alpha: 0.5)
-                : (widget.isDarkMode
-                      ? AppColors.darkBorder
-                      : AppColors.outlineVariant),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 5,
-              height: 5,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isHovered
-                    ? AppColors.royalViolet
-                    : (widget.isDarkMode
-                          ? AppColors.cyanAccent
-                          : AppColors.electricBlue),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.space8),
-            Flexible(
-              child: AppText(
-                widget.name,
-                style: isMobile
-                    ? AppTextStyles.labelSmall.copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                      )
-                    : AppTextStyles.labelSmall.copyWith(
-                        fontSize: 13.0,
-                        fontWeight: FontWeight.w500,
-                      ),
-                color: isHovered
-                    ? (widget.isDarkMode ? Colors.white : AppColors.royalViolet)
-                    : (widget.isDarkMode
-                          ? const Color(0xFFF1F5F9)
-                          : AppColors.textPrimary),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

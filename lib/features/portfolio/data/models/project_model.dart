@@ -9,6 +9,10 @@ class ProjectModel extends Equatable {
   final String? playStoreUrl;
   final String? imageAsset;
   final String? imageUrl;
+  final String? category;
+  final String? displayTitle;
+  final List<String> highlights;
+  final List<String> techStack;
 
   const ProjectModel({
     required this.name,
@@ -19,6 +23,10 @@ class ProjectModel extends Equatable {
     this.playStoreUrl,
     this.imageAsset,
     this.imageUrl,
+    this.category,
+    this.displayTitle,
+    this.highlights = const [],
+    this.techStack = const [],
   });
 
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
@@ -31,6 +39,16 @@ class ProjectModel extends Equatable {
       playStoreUrl: json['play_store_url'] as String?,
       imageAsset: json['image_asset'] as String?,
       imageUrl: (json['image_url'] ?? json['homepage']) as String?,
+      category: json['category'] as String?,
+      displayTitle: json['display_title'] as String?,
+      highlights: (json['highlights'] as List<dynamic>?)
+              ?.whereType<String>()
+              .toList() ??
+          const [],
+      techStack: (json['tech_stack'] as List<dynamic>?)
+              ?.whereType<String>()
+              .toList() ??
+          const [],
     );
   }
 
@@ -43,6 +61,10 @@ class ProjectModel extends Equatable {
     String? playStoreUrl,
     String? imageAsset,
     String? imageUrl,
+    String? category,
+    String? displayTitle,
+    List<String>? highlights,
+    List<String>? techStack,
   }) {
     return ProjectModel(
       name: name ?? this.name,
@@ -53,18 +75,49 @@ class ProjectModel extends Equatable {
       playStoreUrl: playStoreUrl ?? this.playStoreUrl,
       imageAsset: imageAsset ?? this.imageAsset,
       imageUrl: imageUrl ?? this.imageUrl,
+      category: category ?? this.category,
+      displayTitle: displayTitle ?? this.displayTitle,
+      highlights: highlights ?? this.highlights,
+      techStack: techStack ?? this.techStack,
     );
+  }
+
+  /// Human-readable category derived either from curated metadata or repo name.
+  String get resolvedCategory {
+    if (category != null && category!.isNotEmpty) return category!;
+    final lower = name.toLowerCase();
+    if (lower.contains('workwise')) return 'Enterprise HR App';
+    if (lower.contains('trendora')) return 'E-Commerce App';
+    if (lower.contains('cosmetics')) return 'Store & Delivery';
+    if (lower.contains('rental')) return 'Sharing Platform';
+    if (lower.contains('tranqulity')) return 'Mindfulness App';
+    if (lower.contains('tharad')) return 'Mobile Application';
+    return 'Flutter Application';
+  }
+
+  /// Effective tech tags for cards and detail sheets.
+  List<String> get resolvedTechStack {
+    if (techStack.isNotEmpty) return techStack;
+    return [
+      if (language != null && language!.isNotEmpty) language!,
+      'Flutter',
+      'Clean Architecture',
+    ];
   }
 
   @override
   List<Object?> get props => [
-    name,
-    description,
-    language,
-    htmlUrl,
-    fork,
-    playStoreUrl,
-    imageAsset,
-    imageUrl,
-  ];
+        name,
+        description,
+        language,
+        htmlUrl,
+        fork,
+        playStoreUrl,
+        imageAsset,
+        imageUrl,
+        category,
+        displayTitle,
+        highlights,
+        techStack,
+      ];
 }

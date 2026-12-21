@@ -1,49 +1,49 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:gap/gap.dart';
 
 import '../../../../core/design_system/colors/app_colors.dart';
 import '../../../../core/design_system/spacing/app_radius.dart';
 import '../../../../core/design_system/spacing/app_spacing.dart';
 import '../../../../core/design_system/typography/app_text_styles.dart';
-import '../../../../core/design_system/widgets/layout/app_card.dart';
 import '../../../../core/design_system/widgets/text/app_text.dart';
+import '../widgets/studio_layout.dart';
 
-class _AboutHighlight {
+class _EngineeringPillar {
   final IconData icon;
   final String title;
   final String description;
 
-  const _AboutHighlight({
+  const _EngineeringPillar({
     required this.icon,
     required this.title,
     required this.description,
   });
 }
 
-const List<_AboutHighlight> _highlights = [
-  _AboutHighlight(
+const List<_EngineeringPillar> _pillars = [
+  _EngineeringPillar(
     icon: Icons.architecture_rounded,
     title: 'Clean Architecture',
     description:
-        'Scalable, maintainable, and testable code adhering to strict separation of concerns.',
+        'Layered, testable codebases with strict separation of domain, data, and UI.',
   ),
-  _AboutHighlight(
+  _EngineeringPillar(
     icon: Icons.devices_rounded,
-    title: 'Cross-Platform',
+    title: 'Cross-Platform Craft',
     description:
-        'Pixel-perfect, natively compiled apps across iOS, Android, Web, and Desktop.',
+        'Responsive Flutter apps engineered cleanly across Android, iOS, and Web.',
   ),
-  _AboutHighlight(
+  _EngineeringPillar(
     icon: Icons.bolt_rounded,
     title: 'State Management',
     description:
-        'Deterministic and reactive architecture using Bloc and Cubit patterns.',
+        'Deterministic, reactive UI flows structured with BLoC and Cubit patterns.',
   ),
-  _AboutHighlight(
-    icon: Icons.auto_awesome_rounded,
-    title: 'UI/UX & Performance',
+  _EngineeringPillar(
+    icon: Icons.speed_rounded,
+    title: 'UI & Performance',
     description:
-        'Smooth 60fps animations, intuitive interfaces, and optimized rendering.',
+        'Smooth frame pacing, crisp typography, and resilient offline/API handling.',
   ),
 ];
 
@@ -54,6 +54,7 @@ class _ExperienceItem {
   final String location;
   final String description;
   final List<String> tags;
+  final bool isCurrent;
 
   const _ExperienceItem({
     required this.company,
@@ -62,6 +63,7 @@ class _ExperienceItem {
     required this.location,
     required this.description,
     required this.tags,
+    this.isCurrent = false,
   });
 }
 
@@ -71,16 +73,17 @@ const List<_ExperienceItem> _experiences = [
     role: 'Flutter Developer',
     period: 'Aug 2026 – Present',
     location: 'Mansoura, Egypt',
+    isCurrent: true,
     description:
-        'Developing and maintaining Flutter features using Clean Architecture, BLoC/Cubit, and GetIt; integrating REST APIs with Dio, authentication interceptors, token refresh, and error handling; implementing location-based attendance and push/local notifications.',
+        'Developing and maintaining production Flutter features using Clean Architecture, BLoC/Cubit, and GetIt; integrating REST APIs with Dio, authentication interceptors, token refresh, and structured error handling; implementing location-based attendance and push/local notifications.',
     tags: [
       'Clean Architecture',
-      'BLoC/Cubit',
+      'BLoC / Cubit',
       'GetIt',
       'Dio',
       'Token Refresh',
       'Location Attendance',
-      'Push Notifications',
+      'Notifications',
     ],
   ),
   _ExperienceItem(
@@ -89,1071 +92,840 @@ const List<_ExperienceItem> _experiences = [
     period: 'Oct 2025 – Jul 2026',
     location: 'Mansoura, Egypt',
     description:
-        'Building feature-based Flutter modules using Clean Architecture and BLoC/Cubit; participating in code reviews, refactoring, and team workflows.',
+        'Built feature-based Flutter modules using Clean Architecture and BLoC/Cubit; contributed to code reviews, architectural refactoring, and collaborative agile delivery workflows.',
     tags: [
       'Feature-Based',
       'Clean Architecture',
-      'BLoC/Cubit',
+      'BLoC / Cubit',
       'Code Reviews',
       'Team Workflows',
     ],
   ),
 ];
 
+class _TrainingEntry {
+  final String title;
+  final String period;
+
+  const _TrainingEntry({required this.title, required this.period});
+}
+
+const List<_TrainingEntry> _trainings = [
+  _TrainingEntry(
+    title: 'ITI Summer Internship — Flutter Track',
+    period: 'Jul – Aug 2025',
+  ),
+  _TrainingEntry(
+    title: 'Flutter Intensive Training — Tharwat Samy',
+    period: 'Mar – Jun 2025',
+  ),
+  _TrainingEntry(
+    title: 'Complete Flutter & Dart Development Course',
+    period: 'Sep 2024',
+  ),
+];
+
+BoxDecoration _studioCardDecoration({
+  required bool isDark,
+  bool isHovered = false,
+  double radius = AppRadius.radius16,
+}) {
+  return BoxDecoration(
+    color: AppColors.card(isDark),
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(
+      color: isHovered ? AppColors.brand(isDark) : AppColors.hairline(isDark),
+      width: 1,
+    ),
+    boxShadow: isHovered
+        ? [
+            BoxShadow(
+              color: AppColors.brand(isDark).withValues(
+                alpha: isDark ? 0.10 : 0.07,
+              ),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ]
+        : (isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ]),
+  );
+}
+
 class AboutSection extends StatelessWidget {
   const AboutSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isMobile = size.width < 640;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final disableAnimations = MediaQuery.of(context).disableAnimations;
-
-    final headerWidget = isMobile
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ShaderMask(
-                shaderCallback: (bounds) => AppColors.heroGradient.createShader(
-                  Rect.fromLTWH(0, 0, bounds.width, bounds.height),
-                ),
-                child: AppText(
-                  'About Me',
-                  style: AppTextStyles.sectionTitle(context),
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.space12),
-              Container(
-                height: 2,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.electricBlue.withValues(alpha: 0.6),
-                      AppColors.royalViolet.withValues(alpha: 0.1),
-                      Colors.transparent,
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-                ),
-              ),
-            ],
-          )
-        : Row(
-            children: [
-              ShaderMask(
-                shaderCallback: (bounds) => AppColors.heroGradient.createShader(
-                  Rect.fromLTWH(0, 0, bounds.width, bounds.height),
-                ),
-                child: AppText(
-                  'About Me',
-                  style: AppTextStyles.sectionTitle(context),
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space16),
-              Expanded(
-                child: Container(
-                  height: 2,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.electricBlue.withValues(alpha: 0.6),
-                        AppColors.royalViolet.withValues(alpha: 0.1),
-                        Colors.transparent,
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-                  ),
-                ),
-              ),
-            ],
-          );
-
-    final bioCard = AppCard(
-      backgroundColor: isDarkMode ? AppColors.darkCardContainer : Colors.white,
-      borderRadius: AppRadius.radius20,
-      border: Border.all(
-        color: isDarkMode ? AppColors.darkBorder : AppColors.outlineVariant,
-        width: 1,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: isDarkMode ? 0.25 : 0.04),
-          blurRadius: 16,
-          offset: const Offset(0, 4),
-        ),
-      ],
-      padding: EdgeInsets.all(
-        isMobile
-            ? AppSpacing.space16
-            : (size.width < 1024 ? AppSpacing.space24 : AppSpacing.space32),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.space12,
-                vertical: AppSpacing.space4,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.electricBlue.withValues(
-                  alpha: isDarkMode ? 0.15 : 0.1,
-                ),
-                borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-                border: Border.all(
-                  color: AppColors.electricBlue.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.person_pin_rounded,
-                    size: 16,
-                    color: AppColors.electricBlue,
-                  ),
-                  const SizedBox(width: AppSpacing.space8),
-                  Flexible(
-                    child: AppText(
-                      'Flutter | Mobile Developer',
-                      style: AppTextStyles.labelMedium.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      color: AppColors.electricBlue,
-                      fontWeight: FontWeight.w600,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.space16),
-          AppText(
-            'Computer Science graduate specializing in Flutter development, Dart, BLoC/Cubit, Clean Architecture, REST APIs, and Firebase. Focus on maintainable code and scalable, user-friendly applications.',
-            style: isMobile
-                ? AppTextStyles.bodyMedium.copyWith(fontSize: 15.0)
-                : AppTextStyles.bodyLarge,
-            color: isDarkMode ? AppColors.textInverse : AppColors.textPrimary,
-            height: 1.65,
-          ),
-        ],
-      ),
-    );
+    final width = MediaQuery.sizeOf(context).width;
+    final isMobile = StudioLayout.isMobile(width);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final verticalPad = StudioLayout.sectionVerticalPadding(width);
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile
-            ? (size.width < 360 ? 12.0 : 20.0)
-            : (size.width < 1024 ? size.width * 0.06 : size.width * 0.1),
-        vertical: isMobile ? AppSpacing.space48 : AppSpacing.space72,
+      color: AppColors.canvas(isDark),
+      padding: EdgeInsets.symmetric(vertical: verticalPad),
+      child: StudioContainer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const StudioSectionHeader(
+              title: 'About & Experience',
+              subtitle:
+                  'Computer Science background, production mobile roles, and how I approach software craft.',
+            ),
+            Gap(isMobile ? AppSpacing.space24 : AppSpacing.space40),
+
+            // Top Bento Split: Bio + Pillars (left) | Credentials Dossier (right)
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth >= 900) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 7,
+                        child: _BioAndPillarsCard(
+                          isDark: isDark,
+                          isMobile: false,
+                          twoColumnPillars: true,
+                          minHeight: 492,
+                        ),
+                      ),
+                      const Gap(AppSpacing.space24),
+                      Expanded(
+                        flex: 5,
+                        child: _CredentialsCard(
+                          isDark: isDark,
+                          isMobile: false,
+                          minHeight: 492,
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
+                return Column(
+                  children: [
+                    _BioAndPillarsCard(
+                      isDark: isDark,
+                      isMobile: isMobile,
+                      twoColumnPillars: constraints.maxWidth >= 540,
+                    ),
+                    const Gap(AppSpacing.space20),
+                    _CredentialsCard(isDark: isDark, isMobile: isMobile),
+                  ],
+                );
+              },
+            ),
+
+            Gap(isMobile ? AppSpacing.space24 : AppSpacing.space32),
+
+            // Work Experience Editorial Cards
+            _ExperienceSection(isDark: isDark, isMobile: isMobile),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BioAndPillarsCard extends StatelessWidget {
+  final bool isDark;
+  final bool isMobile;
+  final bool twoColumnPillars;
+  final double? minHeight;
+
+  const _BioAndPillarsCard({
+    required this.isDark,
+    required this.isMobile,
+    required this.twoColumnPillars,
+    this.minHeight,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: BoxConstraints(minHeight: minHeight ?? 0),
+      decoration: _studioCardDecoration(isDark: isDark),
+      padding: EdgeInsets.all(
+        isMobile ? AppSpacing.space20 : AppSpacing.space24,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (disableAnimations)
-            headerWidget
+          _CardSectionBadge(
+            icon: Icons.layers_outlined,
+            label: 'Engineering philosophy',
+            isDark: isDark,
+          ),
+          const Gap(AppSpacing.space16),
+          AppText(
+            'Computer Science graduate specializing in Flutter, Dart, BLoC/Cubit, Clean Architecture, REST APIs, and Firebase. I care deeply about writing clean, maintainable mobile systems that scale smoothly from first release to production.',
+            style: isMobile
+                ? AppTextStyles.bodyMedium.copyWith(fontSize: 14.5, height: 1.65)
+                : AppTextStyles.bodyLarge.copyWith(fontSize: 15.8, height: 1.68),
+            color: AppColors.ink(isDark),
+          ),
+          Gap(isMobile ? AppSpacing.space20 : AppSpacing.space24),
+          Container(height: 1, color: AppColors.hairline(isDark)),
+          Gap(isMobile ? AppSpacing.space20 : AppSpacing.space24),
+          if (twoColumnPillars)
+            Column(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _PillarTile(
+                        pillar: _pillars[0],
+                        isDark: isDark,
+                        fixedHeight: true,
+                      ),
+                    ),
+                    const Gap(AppSpacing.space16),
+                    Expanded(
+                      child: _PillarTile(
+                        pillar: _pillars[1],
+                        isDark: isDark,
+                        fixedHeight: true,
+                      ),
+                    ),
+                  ],
+                ),
+                const Gap(AppSpacing.space16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _PillarTile(
+                        pillar: _pillars[2],
+                        isDark: isDark,
+                        fixedHeight: true,
+                      ),
+                    ),
+                    const Gap(AppSpacing.space16),
+                    Expanded(
+                      child: _PillarTile(
+                        pillar: _pillars[3],
+                        isDark: isDark,
+                        fixedHeight: true,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            )
           else
-            headerWidget.animate().fade(duration: 600.ms).slideX(begin: -0.05),
-          SizedBox(height: isMobile ? AppSpacing.space24 : AppSpacing.space32),
-          if (disableAnimations)
-            bioCard
-          else
-            bioCard
-                .animate(delay: 150.ms)
-                .fade(duration: 600.ms)
-                .slideY(begin: 0.05),
-          const SizedBox(height: AppSpacing.space24),
-          _buildHighlightCards(
-            context,
-            isMobile,
-            isDarkMode,
-            disableAnimations,
-          ),
-          SizedBox(height: isMobile ? AppSpacing.space32 : AppSpacing.space48),
-          _buildExperienceSection(
-            context,
-            isMobile,
-            isDarkMode,
-            disableAnimations,
-          ),
-          SizedBox(height: isMobile ? AppSpacing.space32 : AppSpacing.space48),
-          _buildEducationAndTrainingSection(
-            context,
-            isMobile,
-            isDarkMode,
-            disableAnimations,
-          ),
+            Column(
+              children: _pillars.asMap().entries.map((entry) {
+                final isLast = entry.key == _pillars.length - 1;
+                return Padding(
+                  padding: EdgeInsets.only(bottom: isLast ? 0 : AppSpacing.space12),
+                  child: _PillarTile(
+                    pillar: entry.value,
+                    isDark: isDark,
+                    fixedHeight: false,
+                  ),
+                );
+              }).toList(),
+            ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildHighlightCards(
-    BuildContext context,
-    bool isMobile,
-    bool isDarkMode,
-    bool disableAnimations,
-  ) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final totalWidth = constraints.maxWidth;
-        final int columns =
-            totalWidth >= 960 ? 4 : (totalWidth >= 560 ? 2 : 1);
-        final cardWidth =
-            (totalWidth - ((columns - 1) * AppSpacing.space16)) / columns;
+class _PillarTile extends StatefulWidget {
+  final _EngineeringPillar pillar;
+  final bool isDark;
+  final bool fixedHeight;
 
-        final cardsWrap = Wrap(
-          spacing: AppSpacing.space16,
-          runSpacing: AppSpacing.space16,
-          children: _highlights.map((highlight) {
-            final iconWidget = Container(
-              width: isMobile ? 40 : 44,
-              height: isMobile ? 40 : 44,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.radius12),
-                color: AppColors.electricBlue.withValues(
-                  alpha: isDarkMode ? 0.15 : 0.1,
-                ),
-                border: Border.all(
-                  color: AppColors.electricBlue.withValues(alpha: 0.25),
-                  width: 1,
-                ),
-              ),
-              child: Icon(
-                highlight.icon,
-                color: AppColors.electricBlue,
-                size: isMobile ? 20 : 22,
-              ),
-            );
+  const _PillarTile({
+    required this.pillar,
+    required this.isDark,
+    required this.fixedHeight,
+  });
 
-            return SizedBox(
-              width: cardWidth,
-              child: AppCard(
-                backgroundColor:
-                    isDarkMode ? AppColors.darkCardContainer : Colors.white,
-                borderRadius: AppRadius.radius16,
-                border: Border.all(
-                  color: isDarkMode
-                      ? AppColors.darkBorder
-                      : AppColors.outlineVariant,
-                  width: 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(
-                      alpha: isDarkMode ? 0.2 : 0.03,
+  @override
+  State<_PillarTile> createState() => _PillarTileState();
+}
+
+class _PillarTileState extends State<_PillarTile> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = widget.isDark;
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: MediaQuery.of(context).disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 160),
+        constraints: BoxConstraints(
+          minHeight: widget.fixedHeight ? 128 : 0,
+        ),
+        padding: const EdgeInsets.all(AppSpacing.space16),
+        decoration: BoxDecoration(
+          color: AppColors.panel(isDark),
+          borderRadius: BorderRadius.circular(AppRadius.radius12),
+          border: Border.all(
+            color: _isHovered
+                ? AppColors.brandBorder(isDark)
+                : AppColors.hairline(isDark),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: _isHovered
+                        ? AppColors.brandTint(isDark)
+                        : AppColors.card(isDark),
+                    borderRadius: BorderRadius.circular(AppRadius.radius8),
+                    border: Border.all(
+                      color: _isHovered
+                          ? AppColors.brandBorder(isDark)
+                          : AppColors.hairline(isDark),
                     ),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
                   ),
-                ],
-                padding: EdgeInsets.all(
-                  isMobile ? AppSpacing.space16 : AppSpacing.space20,
+                  child: Icon(
+                    widget.pillar.icon,
+                    size: 17,
+                    color: AppColors.brand(isDark),
+                  ),
+                ),
+                const Gap(AppSpacing.space12),
+                Expanded(
+                  child: AppText(
+                    widget.pillar.title,
+                    style: AppTextStyles.titleSmall.copyWith(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    color: AppColors.ink(isDark),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            const Gap(AppSpacing.space12),
+            AppText(
+              widget.pillar.description,
+              style: AppTextStyles.bodySmall.copyWith(
+                fontSize: 13.0,
+                height: 1.5,
+              ),
+              color: AppColors.inkMuted(isDark),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CredentialsCard extends StatelessWidget {
+  final bool isDark;
+  final bool isMobile;
+  final double? minHeight;
+
+  const _CredentialsCard({
+    required this.isDark,
+    required this.isMobile,
+    this.minHeight,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: BoxConstraints(minHeight: minHeight ?? 0),
+      decoration: _studioCardDecoration(isDark: isDark),
+      padding: EdgeInsets.all(
+        isMobile ? AppSpacing.space20 : AppSpacing.space24,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Education
+          _CardSectionBadge(
+            icon: Icons.school_outlined,
+            label: 'Education',
+            isDark: isDark,
+          ),
+          const Gap(AppSpacing.space12),
+          AppText(
+            'B.Sc. Computer Science — Information Systems',
+            style: AppTextStyles.titleSmall.copyWith(
+              fontSize: 15.0,
+              fontWeight: FontWeight.w700,
+            ),
+            color: AppColors.ink(isDark),
+          ),
+          const Gap(4),
+          AppText(
+            'Kafr El-Sheikh University',
+            style: AppTextStyles.bodyMedium.copyWith(
+              fontSize: 14.0,
+              fontWeight: FontWeight.w500,
+            ),
+            color: AppColors.inkMuted(isDark),
+          ),
+          const Gap(4),
+          AppText(
+            '2022 – 2026, Egypt',
+            style: AppTextStyles.monoMeta(
+              fontSize: 12.0,
+              color: AppColors.inkSubtle(isDark),
+            ),
+          ),
+
+          const Gap(AppSpacing.space20),
+          Container(height: 1, color: AppColors.hairline(isDark)),
+          const Gap(AppSpacing.space20),
+
+          // Training & Certifications
+          _CardSectionBadge(
+            icon: Icons.workspace_premium_outlined,
+            label: 'Training & certifications',
+            isDark: isDark,
+          ),
+          const Gap(AppSpacing.space12),
+          ..._trainings.asMap().entries.map((entry) {
+            final item = entry.value;
+            final isLast = entry.key == _trainings.length - 1;
+            return Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.panel(isDark),
+                  borderRadius: BorderRadius.circular(AppRadius.radius12),
+                  border: Border.all(color: AppColors.hairline(isDark)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (isMobile)
-                      Row(
-                        children: [
-                          iconWidget,
-                          const SizedBox(width: AppSpacing.space12),
-                          Expanded(
-                            child: AppText(
-                              highlight.title,
-                              style: AppTextStyles.titleMedium.copyWith(
-                                fontSize: 16.0,
-                                fontWeight: FontWeight.w700,
-                              ),
-                              fontWeight: FontWeight.w700,
-                              color: isDarkMode
-                                  ? Colors.white
-                                  : AppColors.textPrimary,
-                            ),
-                          ),
-                        ],
-                      )
-                    else ...[
-                      iconWidget,
-                      const SizedBox(height: AppSpacing.space16),
-                      AppText(
-                        highlight.title,
-                        style: AppTextStyles.titleMedium.copyWith(
-                          fontSize: 17.0,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        fontWeight: FontWeight.w700,
-                        color: isDarkMode
-                            ? Colors.white
-                            : AppColors.textPrimary,
-                      ),
-                    ],
-                    const SizedBox(height: AppSpacing.space8),
                     AppText(
-                      highlight.description,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        fontSize: isMobile ? 13.5 : 14.0,
-                        height: 1.55,
+                      item.title,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
                       ),
-                      color: isDarkMode
-                          ? const Color(0xFFCBD5E1)
-                          : AppColors.textSecondary,
+                      color: AppColors.ink(isDark),
+                    ),
+                    const Gap(3),
+                    AppText(
+                      item.period,
+                      style: AppTextStyles.monoMeta(
+                        fontSize: 11.5,
+                        color: AppColors.inkSubtle(isDark),
+                      ),
                     ),
                   ],
                 ),
               ),
             );
-          }).toList(),
-        );
+          }),
 
-        if (disableAnimations) return cardsWrap;
+          const Gap(AppSpacing.space20),
+          Container(height: 1, color: AppColors.hairline(isDark)),
+          const Gap(AppSpacing.space16),
 
-        return cardsWrap
-            .animate(delay: 250.ms)
-            .fade(duration: 600.ms)
-            .slideY(begin: 0.05);
-      },
-    );
-  }
-
-  Widget _buildExperienceSection(
-    BuildContext context,
-    bool isMobile,
-    bool isDarkMode,
-    bool disableAnimations,
-  ) {
-    final titlePill = Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space12,
-        vertical: AppSpacing.space4,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.electricBlue.withValues(
-          alpha: isDarkMode ? 0.15 : 0.1,
-        ),
-        borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-        border: Border.all(
-          color: AppColors.electricBlue.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.business_center_rounded,
-            size: 16,
-            color: AppColors.electricBlue,
+          // Languages
+          _CardSectionBadge(
+            icon: Icons.translate_rounded,
+            label: 'Languages',
+            isDark: isDark,
           ),
-          const SizedBox(width: AppSpacing.space8),
-          Flexible(
-            child: AppText(
-              'Work Experience',
-              style: AppTextStyles.labelMedium.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+          const Gap(AppSpacing.space12),
+          Row(
+            children: [
+              Expanded(
+                child: _LanguageChip(
+                  language: 'Arabic',
+                  level: 'Native',
+                  isDark: isDark,
+                ),
               ),
-              color: AppColors.electricBlue,
-              fontWeight: FontWeight.w600,
-              overflow: TextOverflow.ellipsis,
-            ),
+              const Gap(AppSpacing.space12),
+              Expanded(
+                child: _LanguageChip(
+                  language: 'English',
+                  level: 'Intermediate',
+                  isDark: isDark,
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
+  }
+}
 
-    final content = Column(
+class _CardSectionBadge extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isDark;
+
+  const _CardSectionBadge({
+    required this.icon,
+    required this.label,
+    required this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: AppColors.brand(isDark)),
+        const Gap(AppSpacing.space8),
+        Flexible(
+          child: AppText(
+            label,
+            style: AppTextStyles.monoMeta(
+              fontSize: 12.0,
+              color: AppColors.brand(isDark),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LanguageChip extends StatelessWidget {
+  final String language;
+  final String level;
+  final bool isDark;
+
+  const _LanguageChip({
+    required this.language,
+    required this.level,
+    required this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.panel(isDark),
+        borderRadius: BorderRadius.circular(AppRadius.radius12),
+        border: Border.all(color: AppColors.hairline(isDark)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppText(
+            language,
+            style: AppTextStyles.titleSmall.copyWith(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+            ),
+            color: AppColors.ink(isDark),
+          ),
+          const Gap(2),
+          AppText(
+            level,
+            style: AppTextStyles.labelSmall.copyWith(fontSize: 12.0),
+            color: AppColors.inkSubtle(isDark),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExperienceSection extends StatelessWidget {
+  final bool isDark;
+  final bool isMobile;
+
+  const _ExperienceSection({
+    required this.isDark,
+    required this.isMobile,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        titlePill,
-        const SizedBox(height: AppSpacing.space16),
-        ..._experiences.map((exp) {
+        Wrap(
+          spacing: AppSpacing.space12,
+          runSpacing: AppSpacing.space4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _CardSectionBadge(
+              icon: Icons.work_outline_rounded,
+              label: 'Work experience',
+              isDark: isDark,
+            ),
+            AppText(
+              '${_experiences.length} roles',
+              style: AppTextStyles.monoMeta(
+                fontSize: 12.0,
+                color: AppColors.inkSubtle(isDark),
+              ),
+            ),
+          ],
+        ),
+        const Gap(AppSpacing.space16),
+        ..._experiences.asMap().entries.map((entry) {
+          final isLast = entry.key == _experiences.length - 1;
           return Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.space16),
-            child: AppCard(
-              backgroundColor:
-                  isDarkMode ? AppColors.darkCardContainer : Colors.white,
-              borderRadius: AppRadius.radius20,
-              border: Border.all(
-                color: isDarkMode
-                    ? AppColors.darkBorder
-                    : AppColors.outlineVariant,
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(
-                    alpha: isDarkMode ? 0.25 : 0.04,
-                  ),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-              padding: EdgeInsets.all(
-                isMobile ? AppSpacing.space16 : AppSpacing.space24,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (isMobile) ...[
-                    AppText(
-                      exp.role,
-                      style: AppTextStyles.titleMedium.copyWith(
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      fontWeight: FontWeight.bold,
-                      color: isDarkMode
-                          ? Colors.white
-                          : AppColors.textPrimary,
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space8,
-                        vertical: AppSpacing.space4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.royalViolet.withValues(
-                          alpha: isDarkMode ? 0.2 : 0.1,
-                        ),
-                        borderRadius:
-                            BorderRadius.circular(AppRadius.radiusFull),
-                        border: Border.all(
-                          color: AppColors.royalViolet
-                              .withValues(alpha: 0.3),
-                        ),
-                      ),
-                      child: AppText(
-                        exp.period,
-                        style: AppTextStyles.labelSmall.copyWith(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        color: isDarkMode
-                            ? Colors.white
-                            : AppColors.royalViolet,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.space8),
-                    Wrap(
-                      spacing: AppSpacing.space12,
-                      runSpacing: AppSpacing.space4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.business_rounded,
-                              size: 15,
-                              color: AppColors.electricBlue,
-                            ),
-                            const SizedBox(width: AppSpacing.space4),
-                            AppText(
-                              exp.company,
-                              style: AppTextStyles.bodyMedium.copyWith(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.electricBlue,
-                            ),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.location_on_outlined,
-                              size: 15,
-                              color: isDarkMode
-                                  ? const Color(0xFF94A3B8)
-                                  : AppColors.textSecondary,
-                            ),
-                            const SizedBox(width: AppSpacing.space4),
-                            AppText(
-                              exp.location,
-                              style: AppTextStyles.bodySmall.copyWith(
-                                fontSize: 13.0,
-                              ),
-                              color: isDarkMode
-                                  ? const Color(0xFF94A3B8)
-                                  : AppColors.textSecondary,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ] else ...[
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              AppText(
-                                exp.role,
-                                style: AppTextStyles.titleLarge,
-                                fontWeight: FontWeight.bold,
-                                color: isDarkMode
-                                    ? Colors.white
-                                    : AppColors.textPrimary,
-                              ),
-                              const SizedBox(height: AppSpacing.space4),
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.business_rounded,
-                                    size: 15,
-                                    color: AppColors.electricBlue,
-                                  ),
-                                  const SizedBox(width: AppSpacing.space4),
-                                  AppText(
-                                    exp.company,
-                                    style: AppTextStyles.bodyMedium,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.electricBlue,
-                                  ),
-                                  const SizedBox(width: AppSpacing.space12),
-                                  Icon(
-                                    Icons.location_on_outlined,
-                                    size: 15,
-                                    color: isDarkMode
-                                        ? Colors.white60
-                                        : AppColors.textSecondary,
-                                  ),
-                                  const SizedBox(width: AppSpacing.space4),
-                                  Flexible(
-                                    child: AppText(
-                                      exp.location,
-                                      style: AppTextStyles.bodySmall,
-                                      color: isDarkMode
-                                          ? Colors.white60
-                                          : AppColors.textSecondary,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.space12,
-                            vertical: AppSpacing.space4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.royalViolet.withValues(
-                              alpha: isDarkMode ? 0.2 : 0.1,
-                            ),
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.radiusFull),
-                            border: Border.all(
-                              color: AppColors.royalViolet
-                                  .withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: AppText(
-                            exp.period,
-                            style: AppTextStyles.labelSmall.copyWith(
-                              fontSize: 12.0,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            color: isDarkMode
-                                ? Colors.white
-                                : AppColors.royalViolet,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.space16),
-                  AppText(
-                    exp.description,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      fontSize: isMobile ? 14.0 : 15.0,
-                      height: 1.6,
-                    ),
-                    color: isDarkMode
-                        ? const Color(0xFFCBD5E1)
-                        : AppColors.textSecondary,
-                    height: 1.6,
-                  ),
-                  const SizedBox(height: AppSpacing.space16),
-                  Wrap(
-                    spacing: AppSpacing.space8,
-                    runSpacing: AppSpacing.space8,
-                    children: exp.tags.map((tag) {
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: (isDarkMode ? Colors.white : Colors.black)
-                              .withValues(alpha: 0.05),
-                          borderRadius:
-                              BorderRadius.circular(AppRadius.radiusFull),
-                          border: Border.all(
-                            color: isDarkMode
-                                ? AppColors.darkBorder
-                                : AppColors.outlineVariant,
-                          ),
-                        ),
-                        child: AppText(
-                          tag,
-                          style: AppTextStyles.labelSmall.copyWith(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          color: isDarkMode
-                              ? const Color(0xFFE2E8F0)
-                              : AppColors.textSecondary,
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
+            padding: EdgeInsets.only(bottom: isLast ? 0 : AppSpacing.space16),
+            child: _ExperienceCard(
+              item: entry.value,
+              isDark: isDark,
+              isMobile: isMobile,
             ),
           );
         }),
       ],
     );
-
-    if (disableAnimations) return content;
-
-    return content
-        .animate(delay: 300.ms)
-        .fade(duration: 600.ms)
-        .slideY(begin: 0.05);
   }
+}
 
-  Widget _buildEducationAndTrainingSection(
-    BuildContext context,
-    bool isMobile,
-    bool isDarkMode,
-    bool disableAnimations,
-  ) {
-    final titlePill = Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space12,
-        vertical: AppSpacing.space4,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.royalViolet.withValues(
-          alpha: isDarkMode ? 0.15 : 0.1,
-        ),
-        borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-        border: Border.all(
-          color: AppColors.royalViolet.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.school_rounded,
-            size: 16,
-            color: AppColors.royalViolet,
-          ),
-          const SizedBox(width: AppSpacing.space8),
-          Flexible(
-            child: AppText(
-              'Education, Training & Languages',
-              style: AppTextStyles.labelMedium.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-              color: AppColors.royalViolet,
-              fontWeight: FontWeight.w600,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
+class _ExperienceCard extends StatefulWidget {
+  final _ExperienceItem item;
+  final bool isDark;
+  final bool isMobile;
 
-    final educationCard = AppCard(
-      backgroundColor:
-          isDarkMode ? AppColors.darkCardContainer : Colors.white,
-      borderRadius: AppRadius.radius20,
-      border: Border.all(
-        color: isDarkMode ? AppColors.darkBorder : AppColors.outlineVariant,
-        width: 1,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: isDarkMode ? 0.25 : 0.04),
-          blurRadius: 14,
-          offset: const Offset(0, 4),
-        ),
-      ],
-      padding: EdgeInsets.all(
-        isMobile ? AppSpacing.space16 : AppSpacing.space24,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.radius12),
-                  color: AppColors.electricBlue.withValues(
-                    alpha: isDarkMode ? 0.2 : 0.1,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.school_rounded,
-                  color: AppColors.electricBlue,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space12),
-              Expanded(
-                child: AppText(
-                  'Education',
-                  style: AppTextStyles.titleMedium.copyWith(
-                    fontSize: isMobile ? 16.5 : 17.5,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  fontWeight: FontWeight.bold,
-                  color: isDarkMode ? Colors.white : AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.space16),
-          AppText(
-            'B.Sc. Computer Science — Information Systems',
-            style: AppTextStyles.titleSmall.copyWith(
-              fontSize: isMobile ? 15.0 : 15.5,
-              fontWeight: FontWeight.w700,
-            ),
-            fontWeight: FontWeight.w700,
-            color: isDarkMode ? Colors.white : AppColors.textPrimary,
-          ),
-          const SizedBox(height: AppSpacing.space4),
-          AppText(
-            'Kafr El-Sheikh University',
-            style: AppTextStyles.bodyMedium.copyWith(
-              fontSize: isMobile ? 14.0 : 14.5,
-              fontWeight: FontWeight.w600,
-            ),
-            fontWeight: FontWeight.w500,
-            color: AppColors.electricBlue,
-          ),
-          const SizedBox(height: AppSpacing.space2),
-          AppText(
-            '2022 – 2026 • Egypt',
-            style: AppTextStyles.bodySmall.copyWith(fontSize: 13.0),
-            color: isDarkMode
-                ? const Color(0xFF94A3B8)
-                : AppColors.textSecondary,
-          ),
-          const SizedBox(height: AppSpacing.space24),
-          Divider(
-            color: isDarkMode ? AppColors.darkBorder : AppColors.outlineVariant,
-            height: 1,
-          ),
-          const SizedBox(height: AppSpacing.space20),
-          Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.radius12),
-                  color: AppColors.royalViolet.withValues(
-                    alpha: isDarkMode ? 0.2 : 0.1,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.translate_rounded,
-                  color: AppColors.royalViolet,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space12),
-              Expanded(
-                child: AppText(
-                  'Languages',
-                  style: AppTextStyles.titleMedium.copyWith(
-                    fontSize: isMobile ? 16.5 : 17.5,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  fontWeight: FontWeight.bold,
-                  color: isDarkMode ? Colors.white : AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.space16),
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.space12),
-                  decoration: BoxDecoration(
-                    color: (isDarkMode ? Colors.white : Colors.black)
-                        .withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(AppRadius.radius12),
-                    border: Border.all(
-                      color: isDarkMode
-                          ? AppColors.darkBorder
-                          : AppColors.outlineVariant,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppText(
-                        'Arabic',
-                        style: AppTextStyles.titleSmall,
-                        fontWeight: FontWeight.bold,
-                        color: isDarkMode ? Colors.white : AppColors.textPrimary,
-                      ),
-                      const SizedBox(height: AppSpacing.space2),
-                      AppText(
-                        'Native',
-                        style: AppTextStyles.bodySmall.copyWith(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        color: AppColors.electricBlue,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space12),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.space12),
-                  decoration: BoxDecoration(
-                    color: (isDarkMode ? Colors.white : Colors.black)
-                        .withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(AppRadius.radius12),
-                    border: Border.all(
-                      color: isDarkMode
-                          ? AppColors.darkBorder
-                          : AppColors.outlineVariant,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppText(
-                        'English',
-                        style: AppTextStyles.titleSmall,
-                        fontWeight: FontWeight.bold,
-                        color: isDarkMode ? Colors.white : AppColors.textPrimary,
-                      ),
-                      const SizedBox(height: AppSpacing.space2),
-                      AppText(
-                        'Intermediate',
-                        style: AppTextStyles.bodySmall.copyWith(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        color: AppColors.royalViolet,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+  const _ExperienceCard({
+    required this.item,
+    required this.isDark,
+    required this.isMobile,
+  });
 
-    final trainingCard = AppCard(
-      backgroundColor:
-          isDarkMode ? AppColors.darkCardContainer : Colors.white,
-      borderRadius: AppRadius.radius20,
-      border: Border.all(
-        color: isDarkMode ? AppColors.darkBorder : AppColors.outlineVariant,
-        width: 1,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: isDarkMode ? 0.25 : 0.04),
-          blurRadius: 14,
-          offset: const Offset(0, 4),
-        ),
-      ],
-      padding: EdgeInsets.all(
-        isMobile ? AppSpacing.space16 : AppSpacing.space24,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.radius12),
-                  color: AppColors.electricBlue.withValues(
-                    alpha: isDarkMode ? 0.2 : 0.1,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.workspace_premium_rounded,
-                  color: AppColors.electricBlue,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space12),
-              Expanded(
-                child: AppText(
-                  'Training & Certifications',
-                  style: AppTextStyles.titleMedium.copyWith(
-                    fontSize: isMobile ? 16.0 : 17.5,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  fontWeight: FontWeight.bold,
-                  color: isDarkMode ? Colors.white : AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.space16),
-          _buildTrainingItem(
-            title: 'ITI Summer Internship — Flutter Track',
-            period: 'Jul – Aug 2025',
-            isDarkMode: isDarkMode,
-          ),
-          const SizedBox(height: AppSpacing.space12),
-          _buildTrainingItem(
-            title: 'Flutter Intensive Training — Tharwat Samy',
-            period: 'Mar – Jun 2025',
-            isDarkMode: isDarkMode,
-          ),
-          const SizedBox(height: AppSpacing.space12),
-          _buildTrainingItem(
-            title: 'Complete Flutter & Dart Development Course',
-            period: 'Sep 2024',
-            isDarkMode: isDarkMode,
-          ),
-        ],
-      ),
-    );
+  @override
+  State<_ExperienceCard> createState() => _ExperienceCardState();
+}
 
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        titlePill,
-        const SizedBox(height: AppSpacing.space16),
-        LayoutBuilder(
+class _ExperienceCardState extends State<_ExperienceCard> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = widget.isDark;
+    final item = widget.item;
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: MediaQuery.of(context).disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 170),
+        decoration: _studioCardDecoration(
+          isDark: isDark,
+          isHovered: _isHovered,
+        ),
+        padding: EdgeInsets.all(
+          widget.isMobile ? AppSpacing.space20 : AppSpacing.space24,
+        ),
+        child: LayoutBuilder(
           builder: (context, constraints) {
-            if (constraints.maxWidth >= 768) {
+            final bool isWide = constraints.maxWidth >= 680;
+
+            final metaColumn = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (item.isCurrent) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.liveIndicator.withValues(
+                        alpha: isDark ? 0.14 : 0.10,
+                      ),
+                      borderRadius: BorderRadius.circular(AppRadius.radius6),
+                      border: Border.all(
+                        color: AppColors.liveIndicator.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: AppColors.liveIndicator,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const Gap(6),
+                        AppText(
+                          'Current role',
+                          style: AppTextStyles.labelSmall.copyWith(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? AppColors.liveIndicator
+                                : AppColors.success,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Gap(AppSpacing.space8),
+                ],
+                AppText(
+                  item.period,
+                  style: AppTextStyles.monoMeta(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.ink(isDark),
+                  ),
+                ),
+                const Gap(4),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.location_on_outlined,
+                      size: 13.5,
+                      color: AppColors.inkSubtle(isDark),
+                    ),
+                    const Gap(4),
+                    Flexible(
+                      child: AppText(
+                        item.location,
+                        style: AppTextStyles.bodySmall.copyWith(fontSize: 13.0),
+                        color: AppColors.inkSubtle(isDark),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+
+            final detailColumn = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: AppSpacing.space8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    AppText(
+                      item.role,
+                      style: AppTextStyles.cardHeading(
+                        fontSize: isWide ? 20.0 : 18.0,
+                        color: AppColors.ink(isDark),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.brandTint(isDark),
+                        borderRadius: BorderRadius.circular(AppRadius.radius6),
+                        border: Border.all(
+                          color: AppColors.brandBorder(isDark),
+                        ),
+                      ),
+                      child: AppText(
+                        item.company,
+                        style: AppTextStyles.labelSmall.copyWith(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.brand(isDark),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const Gap(AppSpacing.space12),
+                AppText(
+                  item.description,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    fontSize: 14.2,
+                    height: 1.62,
+                  ),
+                  color: AppColors.inkMuted(isDark),
+                ),
+                const Gap(AppSpacing.space16),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: item.tags.map((tag) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.panel(isDark),
+                        borderRadius: BorderRadius.circular(AppRadius.radius6),
+                        border: Border.all(color: AppColors.hairline(isDark)),
+                      ),
+                      child: AppText(
+                        tag,
+                        style: AppTextStyles.monoMeta(
+                          fontSize: 11.5,
+                          color: AppColors.inkMuted(isDark),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            );
+
+            if (isWide) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: educationCard),
-                  const SizedBox(width: AppSpacing.space20),
-                  Expanded(child: trainingCard),
+                  SizedBox(width: 210, child: metaColumn),
+                  const Gap(AppSpacing.space24),
+                  Expanded(child: detailColumn),
                 ],
               );
             }
+
             return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                educationCard,
-                const SizedBox(height: AppSpacing.space20),
-                trainingCard,
+                metaColumn,
+                const Gap(AppSpacing.space12),
+                detailColumn,
               ],
             );
           },
         ),
-      ],
-    );
-
-    if (disableAnimations) return content;
-
-    return content
-        .animate(delay: 350.ms)
-        .fade(duration: 600.ms)
-        .slideY(begin: 0.05);
-  }
-
-  Widget _buildTrainingItem({
-    required String title,
-    required String period,
-    required bool isDarkMode,
-  }) {
-    return Builder(
-      builder: (context) {
-        final isMobile = MediaQuery.of(context).size.width < 640;
-        return Container(
-          padding: const EdgeInsets.all(AppSpacing.space12),
-          decoration: BoxDecoration(
-            color: (isDarkMode ? Colors.white : Colors.black).withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(AppRadius.radius12),
-            border: Border.all(
-              color: isDarkMode ? AppColors.darkBorder : AppColors.outlineVariant,
-            ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 2),
-                child: Icon(
-                  Icons.check_circle_outline_rounded,
-                  color: AppColors.electricBlue,
-                  size: 16,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppText(
-                      title,
-                      style: AppTextStyles.titleSmall.copyWith(
-                        fontSize: isMobile ? 14.5 : 15.0,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      fontWeight: FontWeight.w600,
-                      color: isDarkMode ? Colors.white : AppColors.textPrimary,
-                    ),
-                    const SizedBox(height: AppSpacing.space2),
-                    AppText(
-                      period,
-                      style: AppTextStyles.labelSmall.copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      color: AppColors.royalViolet,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+      ),
     );
   }
 }

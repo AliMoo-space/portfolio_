@@ -19,33 +19,33 @@ class AppButton extends StatelessWidget {
     this.leading,
     this.trailing,
     this.width,
-    this.height = 56,
+    this.height = 50,
     this.backgroundColor,
+    this.foregroundColor,
+    this.borderRadius = AppRadius.radius12,
     this.textStyle,
   });
+
   final Color? backgroundColor;
+  final Color? foregroundColor;
+  final double borderRadius;
   final String text;
-
   final VoidCallback? onPressed;
-
   final AppButtonVariant variant;
-
   final bool enabled;
-
   final bool isLoading;
-
   final Widget? leading;
-
   final Widget? trailing;
-
   final double? width;
-
   final double height;
   final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
-    final style = _style(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final style = _style(isDark);
+    final resolvedForeground =
+        foregroundColor ?? style.foregroundColor?.resolve({}) ?? AppColors.ink(isDark);
 
     return SizedBox(
       width: width ?? double.infinity,
@@ -55,86 +55,97 @@ class AppButton extends StatelessWidget {
         onPressed: enabled && !isLoading ? onPressed : null,
         child: isLoading
             ? SizedBox(
-                width: 22,
-                height: 22,
+                width: 20,
+                height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.onPrimary,
+                  color: resolvedForeground,
                 ),
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (leading != null) ...[leading!, Gap(AppSpacing.space8)],
-
+                  if (leading != null) ...[
+                    leading!,
+                    const Gap(AppSpacing.space8),
+                  ],
                   Flexible(
                     child: AppText(
                       text,
-                      style: (textStyle ?? AppTextStyles.titleLarge).copyWith(
-                        color: style.foregroundColor?.resolve({}),
+                      style: (textStyle ?? AppTextStyles.titleSmall).copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: resolvedForeground,
                       ),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                     ),
                   ),
-
-                  if (trailing != null) ...[Gap(AppSpacing.space8), trailing!],
+                  if (trailing != null) ...[
+                    const Gap(AppSpacing.space8),
+                    trailing!,
+                  ],
                 ],
               ),
       ),
     );
   }
 
-  ButtonStyle _style(BuildContext context) {
+  ButtonStyle _style(bool isDark) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(borderRadius),
+    );
+
     switch (variant) {
       case AppButtonVariant.primary:
+        final bg = backgroundColor ?? AppColors.brand(isDark);
+        final fg = foregroundColor ??
+            (backgroundColor != null ? Colors.white : AppColors.onBrand(isDark));
         return ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? AppColors.primary,
-          foregroundColor: Colors.white,
+          backgroundColor: bg,
+          foregroundColor: fg,
           elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.radius16),
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space20),
+          shape: shape,
         );
 
       case AppButtonVariant.secondary:
         return ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? AppColors.surfaceContainer,
-          foregroundColor: AppColors.textPrimary,
+          backgroundColor: backgroundColor ?? AppColors.elevated(isDark),
+          foregroundColor: foregroundColor ?? AppColors.ink(isDark),
           elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.radius16),
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space20),
+          shape: shape,
         );
 
       case AppButtonVariant.outlined:
         return ElevatedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          foregroundColor: AppColors.primary,
+          backgroundColor: backgroundColor ?? AppColors.transparent,
+          foregroundColor: foregroundColor ?? AppColors.ink(isDark),
           elevation: 0,
-          side: const BorderSide(color: AppColors.border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.radius16),
-          ),
+          shadowColor: AppColors.transparent,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space20),
+          side: BorderSide(color: AppColors.hairlineStrong(isDark)),
+          shape: shape,
         );
 
       case AppButtonVariant.text:
         return ElevatedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          foregroundColor: AppColors.primary,
+          backgroundColor: AppColors.transparent,
+          foregroundColor: foregroundColor ?? AppColors.brand(isDark),
           elevation: 0,
-          shadowColor: Colors.transparent,
+          shadowColor: AppColors.transparent,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space12),
+          shape: shape,
         );
 
       case AppButtonVariant.danger:
         return ElevatedButton.styleFrom(
           backgroundColor: backgroundColor ?? AppColors.error,
-          foregroundColor: Colors.white,
+          foregroundColor: foregroundColor ?? Colors.white,
           elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.radius16),
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space20),
+          shape: shape,
         );
     }
   }

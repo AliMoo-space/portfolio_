@@ -8,6 +8,7 @@ import 'package:portfolio/core/theme/theme_cubit.dart';
 import 'package:portfolio/core/di/injection.dart' as di;
 import 'package:portfolio/features/portfolio/presentation/screens/home_page.dart';
 import 'package:portfolio/features/portfolio/presentation/widgets/navbar.dart';
+import 'package:portfolio/features/portfolio/presentation/widgets/studio_intro_loader.dart';
 import 'package:portfolio/features/portfolio/presentation/sections/hero_section.dart';
 import 'package:portfolio/features/portfolio/presentation/sections/about_section.dart';
 import 'package:portfolio/features/portfolio/presentation/sections/skills_section.dart';
@@ -156,7 +157,7 @@ void main() {
     expect(find.byType(Image), findsOneWidget);
   });
 
-  testWidgets('ProjectCard renders fallback placeholder for project without image', (WidgetTester tester) async {
+  testWidgets('ProjectCard renders default studio cover for project without custom image', (WidgetTester tester) async {
     const projectWithoutImage = ProjectModel(
       name: 'Trendora',
       description: 'E-Commerce Application',
@@ -170,7 +171,6 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 400,
-            height: 420,
             child: ProjectCard(project: projectWithoutImage),
           ),
         ),
@@ -180,7 +180,7 @@ void main() {
 
     expect(find.text('Trendora'), findsOneWidget);
     expect(find.text('E-Commerce App'), findsOneWidget);
-    expect(find.byType(Image), findsNothing);
+    expect(find.byType(Image), findsOneWidget);
     expect(find.byIcon(Icons.shopping_bag_outlined), findsOneWidget);
   });
 
@@ -196,9 +196,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('My Skills'), findsOneWidget);
-    expect(find.text('FEATURED CORE STACK'), findsOneWidget);
-    expect(find.text('DOMAINS & COMPETENCIES'), findsOneWidget);
+    expect(find.text('Technical Stack'), findsOneWidget);
+    expect(find.text('Core stack'), findsOneWidget);
+    expect(find.text('Domains & competencies'), findsOneWidget);
 
     // Featured skills
     expect(find.text('Flutter'), findsOneWidget);
@@ -213,6 +213,82 @@ void main() {
     expect(find.text('Cloud & Local Storage'), findsOneWidget);
     expect(find.text('UI & Native Capabilities'), findsOneWidget);
     expect(find.text('Tools & Development'), findsOneWidget);
+  });
+
+  testWidgets('Tapping ProjectCard opens the Case Study Detail Modal', (WidgetTester tester) async {
+    const project = ProjectModel(
+      name: 'workwise',
+      displayTitle: 'WorkWise',
+      category: 'Enterprise HR App',
+      description: 'HR Management Application',
+      language: 'Dart',
+      htmlUrl: 'https://github.com/AliMoo-space/workwise',
+      fork: true,
+      playStoreUrl: 'https://play.google.com/store/apps/details?id=com.alimohamed.workwise',
+      imageAsset: 'assets/workwise.jpg',
+      highlights: [
+        'Geofenced GPS attendance check-in',
+        'Dio auth interceptor with token refresh',
+      ],
+      techStack: ['Flutter', 'Clean Architecture', 'BLoC / Cubit'],
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 420,
+            child: ProjectCard(project: project),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(ProjectCard));
+    await tester.pumpAndSettle();
+
+    expect(find.text('WorkWise'), findsWidgets);
+    expect(find.text('Key engineering highlights'), findsOneWidget);
+    expect(find.text('Geofenced GPS attendance check-in'), findsOneWidget);
+    expect(find.text('Open on Google Play'), findsOneWidget);
+    expect(find.text('View Source on GitHub'), findsOneWidget);
+  });
+
+  testWidgets('StudioIntroOverlay renders AM monogram sweep and dismisses cleanly', (WidgetTester tester) async {
+    var finished = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: Scaffold(
+          body: Stack(
+            children: [
+              const Center(child: Text('Hero Content')),
+              Positioned.fill(
+                child: StudioIntroOverlay(
+                  forceShowInTests: true,
+                  onFinished: () => finished = true,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    // Mid-sweep: monogram and identity are visible
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('AM'), findsOneWidget);
+    expect(find.text('Ali Mohamed'), findsOneWidget);
+    expect(finished, isFalse);
+
+    // Complete sequence: overlay dismisses and notifies callback
+    await tester.pumpAndSettle();
+    expect(finished, isTrue);
+    expect(find.text('AM'), findsNothing);
+    expect(find.text('Hero Content'), findsOneWidget);
   });
 
   testWidgets('DownloadCvButton maintains identical dimensions between Light and Dark themes', (WidgetTester tester) async {

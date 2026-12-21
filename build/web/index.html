@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,6 +18,7 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Ali Mohamed — Flutter & Mobile Application Developer Portfolio. Specializing in Clean Architecture, BLoC/Cubit, and high-performance cross-platform apps.">
 
   <!-- iOS meta tags & icons -->
@@ -29,18 +30,233 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>Ali Mohamed | Flutter Developer</title>
+  <!-- Preload Studio Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <title>Ali Mohamed — Flutter & Mobile Product Engineer</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    :root {
+      --bg: #0C0E12;
+      --card: #181C25;
+      --border: #252B39;
+      --ink: #F3F5F8;
+      --subtle: #6F788C;
+      --accent: #14B8A6;
+    }
+
+    html.light-theme {
+      --bg: #F6F7F9;
+      --card: #FFFFFF;
+      --border: #E2E6EF;
+      --ink: #11151E;
+      --subtle: #727C91;
+      --accent: #0D7A7A;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      overflow: hidden;
+    }
+
+    #studio-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg);
+      transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    #studio-preloader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .am-emblem {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--card);
+      border-radius: 16px;
+    }
+
+    .am-emblem svg {
+      position: absolute;
+      inset: 0;
+      width: 78px;
+      height: 78px;
+      overflow: visible;
+    }
+
+    .am-border-base {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+
+    .am-border-sweep {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-dasharray: 290;
+      stroke-dashoffset: 290;
+      animation: am-trace 2.1s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+    }
+
+    .am-letters {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .am-dot {
+      width: 5.5px;
+      height: 5.5px;
+      margin-bottom: 3px;
+      border-radius: 1.8px;
+      background-color: var(--accent);
+    }
+
+    .am-name {
+      margin-top: 20px;
+      font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+      font-size: 17.5px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--ink);
+    }
+
+    .am-role {
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--subtle);
+    }
+
+    .am-rail {
+      margin-top: 24px;
+      width: 156px;
+      height: 3px;
+      border-radius: 999px;
+      background-color: var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .am-rail-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 45%;
+      border-radius: 999px;
+      background-color: var(--accent);
+      animation: am-rail-slide 1.9s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+    }
+
+    @keyframes am-trace {
+      0% {
+        stroke-dashoffset: 290;
+      }
+      65% {
+        stroke-dashoffset: 0;
+      }
+      100% {
+        stroke-dashoffset: -290;
+      }
+    }
+
+    @keyframes am-rail-slide {
+      0% {
+        transform: translateX(-110%);
+      }
+      100% {
+        transform: translateX(260%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .am-border-sweep {
+        stroke-dashoffset: 0;
+        animation: none;
+      }
+      .am-rail-bar {
+        width: 100%;
+        animation: none;
+      }
+    }
+  </style>
+
+  <script>
+    // Sync initial preloader theme with saved Flutter SharedPreferences theme
+    (function () {
+      try {
+        var saved = window.localStorage.getItem('flutter.isDarkMode');
+        if (saved === 'false') {
+          document.documentElement.classList.add('light-theme');
+        }
+      } catch (_) {}
+    })();
+  </script>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="studio-preloader" aria-label="Loading Ali Mohamed Portfolio" role="status">
+    <div class="am-emblem">
+      <svg viewBox="0 0 78 78" aria-hidden="true">
+        <rect class="am-border-base" x="1" y="1" width="76" height="76" rx="16" ry="16" />
+        <rect class="am-border-sweep" x="1" y="1" width="76" height="76" rx="16" ry="16" />
+      </svg>
+      <div class="am-letters">
+        <span>AM</span>
+        <span class="am-dot"></span>
+      </div>
+    </div>
+    <div class="am-name">Ali Mohamed</div>
+    <div class="am-role">Flutter &amp; Mobile Engineer</div>
+    <div class="am-rail">
+      <div class="am-rail-bar"></div>
+    </div>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <script>
+    (function () {
+      function dismissPreloader() {
+        var el = document.getElementById('studio-preloader');
+        if (!el || el.classList.contains('hidden')) return;
+        el.classList.add('hidden');
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 500);
+      }
+
+      window.addEventListener('flutter-first-frame', dismissPreloader, { once: true });
+      // Fallback safety timer in case event fires early or differently
+      window.setTimeout(dismissPreloader, 8000);
+    })();
+  </script>
+
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

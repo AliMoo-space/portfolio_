@@ -112,6 +112,12 @@ class DioConsumer implements ApiConsumer {
           'Unable to connect to the server.',
         );
 
+      // Fix: Handle DioExceptionType.transformTimeout added in Dio 5.11.
+      case DioExceptionType.transformTimeout:
+        return const NetworkException(
+          'Request processing timed out. Please try again.',
+        );
+
       case DioExceptionType.badResponse:
         return _handleStatusCode(
           exception.response?.statusCode,

@@ -1,10 +1,11 @@
-// ignore: unnecessary_import
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../colors/app_colors.dart';
+
+bool get _isRunningInTest =>
+    WidgetsBinding.instance.runtimeType.toString().contains('Test');
 
 @immutable
 final class AppTextStyles {
@@ -14,270 +15,307 @@ final class AppTextStyles {
   // Font Families
   // ============================================================
 
-  static const String headingFontFamily = 'Inter';
-  static const String bodyFontFamily = 'Inter';
+  static const String headingFontFamily = 'Bricolage Grotesque';
+  static const String bodyFontFamily = 'Plus Jakarta Sans';
+  static const String monoFontFamily = 'JetBrains Mono';
+
+  static TextStyle _display({
+    required double fontSize,
+    FontWeight fontWeight = FontWeight.w700,
+    double? height,
+    double? letterSpacing,
+    Color? color,
+  }) {
+    final base = TextStyle(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      height: height,
+      letterSpacing: letterSpacing,
+      color: color ?? AppColors.textPrimary,
+    );
+    if (_isRunningInTest) return base;
+    return GoogleFonts.bricolageGrotesque(textStyle: base);
+  }
+
+  static TextStyle _body({
+    required double fontSize,
+    FontWeight fontWeight = FontWeight.w400,
+    double? height,
+    double? letterSpacing,
+    Color? color,
+  }) {
+    final base = TextStyle(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      height: height,
+      letterSpacing: letterSpacing,
+      color: color ?? AppColors.textPrimary,
+    );
+    if (_isRunningInTest) return base;
+    return GoogleFonts.plusJakartaSans(textStyle: base);
+  }
+
+  static TextStyle _mono({
+    required double fontSize,
+    FontWeight fontWeight = FontWeight.w500,
+    double? height,
+    double? letterSpacing,
+    Color? color,
+  }) {
+    final base = TextStyle(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      height: height,
+      letterSpacing: letterSpacing,
+      color: color ?? AppColors.textSecondary,
+    );
+    if (_isRunningInTest) return base;
+    return GoogleFonts.jetBrainsMono(textStyle: base);
+  }
 
   // ============================================================
   // Display
   // ============================================================
 
-  static TextStyle get displayLarge => TextStyle(
-        fontFamily: headingFontFamily,
-        fontSize: 40.sp,
+  static TextStyle get displayLarge => _display(
+        fontSize: 44.sp,
         fontWeight: FontWeight.w700,
-        height: 48 / 40,
-        color: AppColors.textPrimary,
+        height: 1.1,
+        letterSpacing: -1.2,
       );
 
-  static TextStyle get displayMedium => TextStyle(
-        fontFamily: headingFontFamily,
-        fontSize: 32.sp,
+  static TextStyle get displayMedium => _display(
+        fontSize: 34.sp,
         fontWeight: FontWeight.w700,
-        height: 40 / 32,
-        color: AppColors.textPrimary,
+        height: 1.15,
+        letterSpacing: -0.9,
       );
 
-  static TextStyle get displaySmall => TextStyle(
-        fontFamily: headingFontFamily,
+  static TextStyle get displaySmall => _display(
         fontSize: 28.sp,
         fontWeight: FontWeight.w700,
-        height: 36 / 28,
-        color: AppColors.textPrimary,
+        height: 1.2,
+        letterSpacing: -0.6,
       );
 
   // ============================================================
   // Headline
   // ============================================================
 
-  static TextStyle get headlineLarge => TextStyle(
-        fontFamily: headingFontFamily,
+  static TextStyle get headlineLarge => _display(
         fontSize: 28.sp,
         fontWeight: FontWeight.w700,
-        height: 36 / 28,
-        color: AppColors.textPrimary,
+        height: 1.22,
+        letterSpacing: -0.6,
       );
 
-  static TextStyle get headlineMedium => TextStyle(
-        fontFamily: headingFontFamily,
+  static TextStyle get headlineMedium => _display(
         fontSize: 24.sp,
-        fontWeight: FontWeight.w600,
-        height: 32 / 24,
-        color: AppColors.textPrimary,
+        fontWeight: FontWeight.w700,
+        height: 1.25,
+        letterSpacing: -0.5,
       );
 
-  static TextStyle get headlineSmall => TextStyle(
-        fontFamily: headingFontFamily,
+  static TextStyle get headlineSmall => _display(
         fontSize: 20.sp,
         fontWeight: FontWeight.w600,
-        height: 28 / 20,
-        color: AppColors.textPrimary,
+        height: 1.3,
+        letterSpacing: -0.3,
       );
 
   // ============================================================
   // Title
   // ============================================================
 
-  static TextStyle get titleLarge => TextStyle(
-        fontFamily: headingFontFamily,
+  static TextStyle get titleLarge => _display(
         fontSize: 20.sp,
-        fontWeight: FontWeight.w600,
-        height: 28 / 20,
-        color: AppColors.textPrimary,
+        fontWeight: FontWeight.w700,
+        height: 1.3,
+        letterSpacing: -0.3,
       );
 
-  static TextStyle get titleMedium => TextStyle(
-        fontFamily: headingFontFamily,
-        fontSize: 16.5.sp,
+  static TextStyle get titleMedium => _body(
+        fontSize: 16.sp,
         fontWeight: FontWeight.w600,
-        height: 24 / 16.5,
-        color: AppColors.textPrimary,
+        height: 1.4,
       );
 
-  static TextStyle get titleSmall => TextStyle(
-        fontFamily: headingFontFamily,
-        fontSize: 15.sp,
+  static TextStyle get titleSmall => _body(
+        fontSize: 14.5.sp,
         fontWeight: FontWeight.w600,
-        height: 22 / 15,
-        color: AppColors.textPrimary,
+        height: 1.4,
       );
 
   // ============================================================
   // Body
   // ============================================================
 
-  static TextStyle get bodyLarge => TextStyle(
-        fontFamily: bodyFontFamily,
+  static TextStyle get bodyLarge => _body(
         fontSize: 16.sp,
         fontWeight: FontWeight.w400,
-        height: 24 / 16,
-        color: AppColors.textPrimary,
+        height: 1.62,
       );
 
-  static TextStyle get bodyMedium => TextStyle(
-        fontFamily: bodyFontFamily,
+  static TextStyle get bodyMedium => _body(
         fontSize: 14.5.sp,
         fontWeight: FontWeight.w400,
-        height: 22 / 14.5,
-        color: AppColors.textPrimary,
+        height: 1.58,
       );
 
-  static TextStyle get bodySmall => TextStyle(
-        fontFamily: bodyFontFamily,
+  static TextStyle get bodySmall => _body(
         fontSize: 13.5.sp,
         fontWeight: FontWeight.w400,
-        height: 19 / 13.5,
+        height: 1.5,
         color: AppColors.textSecondary,
       );
 
   // ============================================================
-  // Label
+  // Label & Technical Monospace
   // ============================================================
 
-  static TextStyle get labelLarge => TextStyle(
-        fontFamily: bodyFontFamily,
+  static TextStyle get labelLarge => _body(
         fontSize: 14.5.sp,
         fontWeight: FontWeight.w600,
-        height: 20 / 14.5,
-        color: AppColors.textPrimary,
+        height: 1.35,
       );
 
-  static TextStyle get labelMedium => TextStyle(
-        fontFamily: bodyFontFamily,
-        fontSize: 13.5.sp,
+  static TextStyle get labelMedium => _body(
+        fontSize: 13.sp,
         fontWeight: FontWeight.w500,
-        height: 18 / 13.5,
+        height: 1.35,
         color: AppColors.textSecondary,
       );
 
-  static TextStyle get labelSmall => TextStyle(
-        fontFamily: bodyFontFamily,
-        fontSize: 12.5.sp,
+  static TextStyle get labelSmall => _body(
+        fontSize: 12.sp,
         fontWeight: FontWeight.w500,
-        height: 17 / 12.5,
+        height: 1.35,
         color: AppColors.textSecondary,
       );
 
+  static TextStyle monoMeta({
+    double fontSize = 12.5,
+    FontWeight fontWeight = FontWeight.w500,
+    Color? color,
+  }) =>
+      _mono(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        height: 1.4,
+        letterSpacing: -0.1,
+        color: color,
+      );
+
   // ============================================================
-  // Custom Styles
+  // Custom & Semantic States
   // ============================================================
 
-  static TextStyle get hint => TextStyle(
-        fontFamily: bodyFontFamily,
+  static TextStyle get hint => _body(
         fontSize: 14.5.sp,
         fontWeight: FontWeight.w400,
-        height: 20 / 14.5,
+        height: 1.4,
         color: AppColors.textHint,
       );
 
-  static TextStyle get disabled => TextStyle(
-        fontFamily: bodyFontFamily,
+  static TextStyle get disabled => _body(
         fontSize: 14.5.sp,
         fontWeight: FontWeight.w400,
-        height: 20 / 14.5,
+        height: 1.4,
         color: AppColors.textDisabled,
       );
 
-  static TextStyle get inverse => TextStyle(
-        fontFamily: bodyFontFamily,
+  static TextStyle get inverse => _body(
         fontSize: 14.5.sp,
         fontWeight: FontWeight.w400,
-        height: 20 / 14.5,
+        height: 1.4,
         color: AppColors.textInverse,
       );
 
   // ============================================================
-  // Responsive Section & Hero Typography Helpers
+  // Responsive Editorial & Studio Typography Helpers
   // ============================================================
 
-  /// Returns standardized responsive section header style across breakpoints
-  static TextStyle sectionTitle(BuildContext context) {
+  static TextStyle sectionTitle(BuildContext context, {Color? color}) {
     final width = MediaQuery.sizeOf(context).width;
-    if (width < 640) {
-      return headlineMedium.copyWith(
-        fontSize: width < 360 ? 22.0 : 25.0,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.5,
-      );
-    } else if (width < 1024) {
-      return displaySmall.copyWith(
-        fontSize: 28.0,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.8,
-      );
-    } else {
-      return displayMedium.copyWith(
-        fontSize: 34.0,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -1.0,
-      );
-    }
+    final double size = width < 360
+        ? 25.0
+        : (width < 640 ? 28.0 : (width < 1024 ? 32.0 : 38.0));
+    return _display(
+      fontSize: size,
+      fontWeight: FontWeight.w700,
+      height: 1.14,
+      letterSpacing: width < 640 ? -0.6 : -1.0,
+      color: color,
+    );
   }
 
-  /// Specialized style for the hero name across devices
   static TextStyle heroName({
     double? fontSize,
     Color? color,
   }) =>
-      TextStyle(
-        fontFamily: headingFontFamily,
-        fontSize: fontSize ?? 72.0,
-        fontWeight: FontWeight.w900,
-        height: 1.15,
-        letterSpacing: -1.2,
-        color: color ?? Colors.white,
+      _display(
+        fontSize: fontSize ?? 64.0,
+        fontWeight: FontWeight.w800,
+        height: 1.05,
+        letterSpacing: (fontSize ?? 64.0) >= 48 ? -1.8 : -1.0,
+        color: color ?? AppColors.darkTextPrimary,
       );
 
-  /// Specialized style for the typewriter subtitle
   static TextStyle heroSubtitle({
     double? fontSize,
     Color? color,
   }) =>
-      TextStyle(
-        fontFamily: headingFontFamily,
-        fontSize: fontSize ?? 36.0,
-        fontWeight: FontWeight.w700,
-        height: 1.25,
-        letterSpacing: -0.5,
+      _display(
+        fontSize: fontSize ?? 30.0,
+        fontWeight: FontWeight.w500,
+        height: 1.22,
+        letterSpacing: -0.6,
         color: color ?? AppColors.textSecondary,
       );
 
-  /// Standardized hero bio description style
   static TextStyle heroBio({
     double? fontSize,
     Color? color,
   }) =>
-      TextStyle(
-        fontFamily: bodyFontFamily,
-        fontSize: fontSize ?? 18.0,
+      _body(
+        fontSize: fontSize ?? 17.0,
         fontWeight: FontWeight.w400,
-        height: 1.6,
+        height: 1.65,
         color: color ?? AppColors.textSecondary,
       );
 
-  /// Standardized navbar logo typography
+  static TextStyle cardHeading({
+    double fontSize = 20.0,
+    Color? color,
+  }) =>
+      _display(
+        fontSize: fontSize,
+        fontWeight: FontWeight.w700,
+        height: 1.22,
+        letterSpacing: -0.4,
+        color: color,
+      );
+
   static TextStyle navLogo({
     double? fontSize,
     Color? color,
   }) =>
-      TextStyle(
-        fontFamily: headingFontFamily,
-        fontSize: fontSize ?? 20.0,
-        fontWeight: FontWeight.w800,
+      _display(
+        fontSize: fontSize ?? 19.0,
+        fontWeight: FontWeight.w700,
         letterSpacing: -0.5,
-        color: color ?? Colors.white,
+        color: color ?? AppColors.darkTextPrimary,
       );
 
-  /// Standardized nav menu item typography
   static TextStyle navItem({
     double? fontSize,
     FontWeight? fontWeight,
     Color? color,
   }) =>
-      TextStyle(
-        fontFamily: bodyFontFamily,
-        fontSize: fontSize ?? 15.0,
+      _body(
+        fontSize: fontSize ?? 14.5,
         fontWeight: fontWeight ?? FontWeight.w500,
+        height: 1.2,
         color: color ?? AppColors.textSecondary,
       );
 }
-

@@ -8,8 +8,8 @@ PrettyDioLogger createPrettyDioLogger() {
     responseHeader: false,
     responseBody: false,
     error: true,
-    compact: false,
-    maxWidth: 120,
+    compact: true,
+    maxWidth: 90,
     enabled: kDebugMode,
   );
 }

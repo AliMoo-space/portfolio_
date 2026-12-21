@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,6 +19,19 @@ void main() async {
   );
 }
 
+class _PortfolioScrollBehavior extends MaterialScrollBehavior {
+  const _PortfolioScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.unknown,
+      };
+}
+
 class PortfolioApp extends StatelessWidget {
   const PortfolioApp({super.key});
 
@@ -31,14 +46,9 @@ class PortfolioApp extends StatelessWidget {
         if (width <= 0) return fontSize.toDouble();
 
         if (width < 640) {
-          // Mobile devices (phones up to 639px wide):
-          // Scale based on standard 390pt mobile design width, gently clamped
-          // to ensure clear, readable typography on mobile without shrinking.
           final scale = (width / 390.0).clamp(0.95, 1.08);
           return fontSize * scale;
         } else {
-          // Tablet & Desktop / Web:
-          // Keep font sizes exact (1.0) to preserve the web design and prevent any grid overflows!
           return fontSize.toDouble();
         }
       },
@@ -47,6 +57,7 @@ class PortfolioApp extends StatelessWidget {
           builder: (context, isDarkMode) {
             return MaterialApp(
               debugShowCheckedModeBanner: false,
+              scrollBehavior: const _PortfolioScrollBehavior(),
               themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
               theme: AppTheme.lightTheme,
               darkTheme: AppTheme.darkTheme,

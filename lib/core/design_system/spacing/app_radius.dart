@@ -28,6 +28,9 @@ abstract final class AppRadius {
   /// Extra Small
   static const double radius4 = 4;
 
+  /// Compact
+  static const double radius6 = 6;
+
   /// Small
   static const double radius8 = 8;
 

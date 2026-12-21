@@ -7,30 +7,26 @@ import 'package:portfolio/core/design_system/spacing/app_spacing.dart';
 import 'package:portfolio/core/design_system/typography/app_text_styles.dart';
 import 'package:portfolio/core/design_system/widgets/text/app_text.dart';
 
-/// A professional, high-performance themed loading spinner designed for the portfolio.
-///
-/// Features a rotating multi-gradient sweep arc inspired by the portfolio's
-/// signature electric blue, royal violet, and bright fuchsia palette, with an
-/// ambient glow pass and an orbital accent dot for large loaders.
+/// Refined studio loading spinner in the primary architectural teal accent.
 class AppLoader extends StatefulWidget {
   const AppLoader({
     super.key,
     this.size = 28,
-    this.strokeWidth = 3,
+    this.strokeWidth = 2.6,
     this.color,
   });
 
   const AppLoader.small({
     super.key,
-    this.strokeWidth = 2.5,
+    this.strokeWidth = 2.2,
     this.color,
   }) : size = 18;
 
   const AppLoader.large({
     super.key,
-    this.strokeWidth = 4,
+    this.strokeWidth = 3.2,
     this.color,
-  }) : size = 48;
+  }) : size = 40;
 
   final double size;
   final double strokeWidth;
@@ -52,7 +48,7 @@ class _AppLoaderState extends State<AppLoader>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1100),
+      duration: const Duration(milliseconds: 950),
     );
     if (!_isInTest) {
       _controller.repeat();
@@ -69,35 +65,34 @@ class _AppLoaderState extends State<AppLoader>
   Widget build(BuildContext context) {
     final disableAnimations =
         (MediaQuery.maybeOf(context)?.disableAnimations ?? false) || _isInTest;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final double resolvedSize = widget.size;
-    final double resolvedStrokeWidth = widget.strokeWidth;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = widget.color ?? AppColors.brand(isDark);
 
     if (disableAnimations) {
       return SizedBox.square(
-        dimension: resolvedSize,
+        dimension: widget.size,
         child: CustomPaint(
-          painter: _GradientSpinnerPainter(
+          painter: _StudioSpinnerPainter(
             progress: 0.25,
-            strokeWidth: resolvedStrokeWidth,
-            color: widget.color,
-            isDarkMode: isDarkMode,
+            strokeWidth: widget.strokeWidth,
+            color: accent,
+            trackColor: AppColors.hairline(isDark),
           ),
         ),
       );
     }
 
     return SizedBox.square(
-      dimension: resolvedSize,
+      dimension: widget.size,
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, child) {
           return CustomPaint(
-            painter: _GradientSpinnerPainter(
+            painter: _StudioSpinnerPainter(
               progress: _controller.value,
-              strokeWidth: resolvedStrokeWidth,
-              color: widget.color,
-              isDarkMode: isDarkMode,
+              strokeWidth: widget.strokeWidth,
+              color: accent,
+              trackColor: AppColors.hairline(isDark),
             ),
           );
         },
@@ -106,17 +101,17 @@ class _AppLoaderState extends State<AppLoader>
   }
 }
 
-class _GradientSpinnerPainter extends CustomPainter {
+class _StudioSpinnerPainter extends CustomPainter {
   final double progress;
   final double strokeWidth;
-  final Color? color;
-  final bool isDarkMode;
+  final Color color;
+  final Color trackColor;
 
-  _GradientSpinnerPainter({
+  _StudioSpinnerPainter({
     required this.progress,
     required this.strokeWidth,
     required this.color,
-    required this.isDarkMode,
+    required this.trackColor,
   });
 
   @override
@@ -127,91 +122,28 @@ class _GradientSpinnerPainter extends CustomPainter {
 
     final rect = Rect.fromCircle(center: center, radius: radius);
 
-    // 1. Background circular track with subtle theme tint
-    final trackColor = (color ??
-            (isDarkMode ? AppColors.electricBlue : AppColors.secondary))
-        .withValues(alpha: isDarkMode ? 0.12 : 0.08);
-
     final trackPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..color = trackColor;
     canvas.drawCircle(center, radius, trackPaint);
 
-    // 2. Rotating Sweep Gradient Arc
-    final List<Color> gradientColors;
-    final List<double> colorStops;
-
-    if (color != null) {
-      gradientColors = [
-        color!.withValues(alpha: 0.0),
-        color!.withValues(alpha: 0.45),
-        color!,
-      ];
-      colorStops = const [0.0, 0.5, 1.0];
-    } else {
-      gradientColors = const [
-        Colors.transparent,
-        AppColors.cyanAccent,
-        AppColors.electricBlue,
-        AppColors.royalViolet,
-        AppColors.brightFuchsia,
-      ];
-      colorStops = const [0.0, 0.25, 0.5, 0.75, 1.0];
-    }
-
-    final double rotationAngle = progress * 2 * math.pi;
-    final sweepGradient = SweepGradient(
-      colors: gradientColors,
-      stops: colorStops,
-      transform: GradientRotation(rotationAngle),
-    );
-
-    const sweepAngle = 1.45 * math.pi; // ~260 degree arc
-    final startAngle = rotationAngle;
-
-    // 3. Neon glow pass for medium and large loaders
-    if (size.width >= 24) {
-      final glowPaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth * 1.6
-        ..strokeCap = StrokeCap.round
-        ..shader = sweepGradient.createShader(rect)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5);
-
-      canvas.drawArc(rect, startAngle, sweepAngle, false, glowPaint);
-    }
-
-    // 4. Sharp crisp primary arc
+    final rotationAngle = progress * 2 * math.pi;
     final arcPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round
-      ..shader = sweepGradient.createShader(rect);
+      ..color = color;
 
-    canvas.drawArc(rect, startAngle, sweepAngle, false, arcPaint);
-
-    // 5. Counter-rotating inner accent dot for large loaders (creates an orbital gyroscope feel)
-    if (size.width >= 36) {
-      final innerRadius = radius * 0.45;
-      final innerAngle = -rotationAngle * 1.5;
-      final dotOffset = Offset(
-        center.dx + innerRadius * math.cos(innerAngle),
-        center.dy + innerRadius * math.sin(innerAngle),
-      );
-      final dotPaint = Paint()
-        ..color = (color ?? AppColors.brightFuchsia).withValues(alpha: 0.85)
-        ..style = PaintingStyle.fill;
-      canvas.drawCircle(dotOffset, strokeWidth * 0.55, dotPaint);
-    }
+    canvas.drawArc(rect, rotationAngle, 1.15 * math.pi, false, arcPaint);
   }
 
   @override
-  bool shouldRepaint(covariant _GradientSpinnerPainter oldDelegate) {
+  bool shouldRepaint(covariant _StudioSpinnerPainter oldDelegate) {
     return oldDelegate.progress != progress ||
         oldDelegate.strokeWidth != strokeWidth ||
         oldDelegate.color != color ||
-        oldDelegate.isDarkMode != isDarkMode;
+        oldDelegate.trackColor != trackColor;
   }
 }
 
@@ -225,10 +157,10 @@ class AppFullScreenLoader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return ColoredBox(
-      color: isDarkMode ? AppColors.darkCanvas : AppColors.background,
+      color: AppColors.canvas(isDark),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -239,7 +171,7 @@ class AppFullScreenLoader extends StatelessWidget {
               AppText(
                 message!,
                 style: AppTextStyles.bodyMedium,
-                color: isDarkMode ? Colors.white : AppColors.onBackground,
+                color: AppColors.ink(isDark),
               ),
             ],
           ],
