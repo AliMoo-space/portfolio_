@@ -107,10 +107,10 @@ void main() {
         'fork': false,
       },
       {
-        'name': 'personal_expense_tracker',
+        'name': 'AMizan',
         'description': null,
         'language': 'Dart',
-        'html_url': 'https://github.com/AliMoo-space/personal_expense_tracker',
+        'html_url': 'https://github.com/AliMoo-space/AMizan',
         'fork': false,
       },
       {
@@ -142,7 +142,7 @@ void main() {
       equals([
         'islamic_app',
         'serv5-hub',
-        'personal_expense_tracker',
+        'AMizan',
         'workwise',
         'rental_hub',
       ]),
@@ -171,10 +171,11 @@ void main() {
     expect(rental.imageAsset, equals('assets/rental_hub.png'));
 
     final amizan = projects.firstWhere(
-      (p) => p.name == 'personal_expense_tracker',
+      (p) => p.name == 'AMizan',
     );
     expect(amizan.displayTitle, equals('AMizan'));
     expect(amizan.category, equals('Personal Finance App'));
+    expect(amizan.htmlUrl, equals('https://github.com/AliMoo-space/AMizan'));
     expect(amizan.imageAsset, equals('assets/amizan_cover.jpg'));
     expect(amizan.galleryAssets.length, equals(5));
     expect(amizan.techStack, contains('Drift / SQLite'));

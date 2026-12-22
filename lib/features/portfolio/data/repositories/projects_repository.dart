@@ -94,9 +94,44 @@ const _serv5HubMeta = _CuratedProjectMeta(
   ],
 );
 
+const _amizanMeta = _CuratedProjectMeta(
+  displayTitle: 'AMizan',
+  category: 'Personal Finance App',
+  description:
+      'Offline-First Personal Finance & Freelance Projects Tracker: Manual salary/financial periods that preserve real balance, daily expense & income tracking, fl_chart analytics, isolated client project vaults (receivables & team payouts), budgets, savings goals, recurring rules, JSON backup/restore, Arabic CSV export, and biometric lock.',
+  imageAsset: 'assets/amizan_cover.jpg',
+  galleryAssets: [
+    'assets/amizan_cover.jpg',
+    'assets/amizan/home.jpg',
+    'assets/amizan/analytics.jpg',
+    'assets/amizan/projects.jpg',
+    'assets/amizan/add_transaction.jpg',
+  ],
+  highlights: [
+    'Manual financial periods (e.g. salary cycles) with atomic DB reset carrying over the real accumulated balance',
+    'Isolated Freelance Projects Vault tracking client receivables, team/partner payouts, and net profit separately from personal balance',
+    'Interactive fl_chart donut charts, category spending progress bars, and period-over-period comparisons',
+    'Offline-first Drift (SQLite) database storing money in integer minor units (piasters) with zero backend dependency',
+    'Custom categories, period budgets with 80%/100% alerts, savings goals, and idempotent recurring transaction rules',
+    'Schema-validated JSON backup/restore, Excel-ready Arabic UTF-8 BOM CSV export, and optional biometric lock (local_auth)',
+  ],
+  techStack: [
+    'Flutter',
+    'Drift / SQLite',
+    'BLoC / Cubit',
+    'Clean Architecture',
+    'fl_chart',
+    'GetIt',
+    'Biometrics',
+    'Arabic RTL & EN',
+  ],
+);
+
 const Map<String, _CuratedProjectMeta> _curatedMeta = {
   'serv5-hub': _serv5HubMeta,
   'serv5_hub': _serv5HubMeta,
+  'amizan': _amizanMeta,
+  'personal_expense_tracker': _amizanMeta,
   'workwise': _CuratedProjectMeta(
     displayTitle: 'WorkWise',
     category: 'Enterprise HR App',
@@ -120,38 +155,6 @@ const Map<String, _CuratedProjectMeta> _curatedMeta = {
       'FCM',
       'GPS Location',
       'GetIt',
-    ],
-  ),
-  'personal_expense_tracker': _CuratedProjectMeta(
-    displayTitle: 'AMizan',
-    category: 'Personal Finance App',
-    description:
-        'Offline-First Personal Finance & Freelance Projects Tracker: Manual salary/financial periods that preserve real balance, daily expense & income tracking, fl_chart analytics, isolated client project vaults (receivables & team payouts), budgets, savings goals, recurring rules, JSON backup/restore, Arabic CSV export, and biometric lock.',
-    imageAsset: 'assets/amizan_cover.jpg',
-    galleryAssets: [
-      'assets/amizan_cover.jpg',
-      'assets/amizan/home.jpg',
-      'assets/amizan/analytics.jpg',
-      'assets/amizan/projects.jpg',
-      'assets/amizan/add_transaction.jpg',
-    ],
-    highlights: [
-      'Manual financial periods (e.g. salary cycles) with atomic DB reset carrying over the real accumulated balance',
-      'Isolated Freelance Projects Vault tracking client receivables, team/partner payouts, and net profit separately from personal balance',
-      'Interactive fl_chart donut charts, category spending progress bars, and period-over-period comparisons',
-      'Offline-first Drift (SQLite) database storing money in integer minor units (piasters) with zero backend dependency',
-      'Custom categories, period budgets with 80%/100% alerts, savings goals, and idempotent recurring transaction rules',
-      'Schema-validated JSON backup/restore, Excel-ready Arabic UTF-8 BOM CSV export, and optional biometric lock (local_auth)',
-    ],
-    techStack: [
-      'Flutter',
-      'Drift / SQLite',
-      'BLoC / Cubit',
-      'Clean Architecture',
-      'fl_chart',
-      'GetIt',
-      'Biometrics',
-      'Arabic RTL & EN',
     ],
   ),
   'rental_hub': _CuratedProjectMeta(
@@ -212,6 +215,21 @@ final List<ProjectModel> _standaloneCuratedProjects = [
     highlights: _serv5HubMeta.highlights,
     techStack: _serv5HubMeta.techStack,
   ),
+  ProjectModel(
+    name: 'AMizan',
+    displayTitle: _amizanMeta.displayTitle,
+    category: _amizanMeta.category,
+    description: _amizanMeta.description,
+    language: 'Dart',
+    htmlUrl: 'https://github.com/AliMoo-space/AMizan',
+    fork: false,
+    appStoreUrl: _amizanMeta.appStoreUrl,
+    playStoreUrl: _amizanMeta.playStoreUrl,
+    imageAsset: _amizanMeta.imageAsset,
+    galleryAssets: _amizanMeta.galleryAssets,
+    highlights: _amizanMeta.highlights,
+    techStack: _amizanMeta.techStack,
+  ),
 ];
 
 class ProjectsRepository {
@@ -235,6 +253,7 @@ class ProjectsRepository {
     'discover_islam',
     'serv5-hub',
     'serv5_hub',
+    'amizan',
     'personal_expense_tracker',
     'workwise',
     'rental_hub',
@@ -289,12 +308,20 @@ class ProjectsRepository {
           return true;
         }).toList();
 
+        // Fix: Deduplicate standalone fallbacks by both repo name and displayTitle
+        // so renamed repos (e.g. personal_expense_tracker -> AMizan) never disappear or duplicate.
         final existingNames = relevantProjects
             .map((p) => p.name.toLowerCase().trim())
             .toSet();
-        final missingStandalone = _standaloneCuratedProjects
-            .where((p) => !existingNames.contains(p.name.toLowerCase().trim()))
-            .toList();
+        final existingTitles = relevantProjects
+            .map((p) => (p.displayTitle ?? p.name).toLowerCase().trim())
+            .toSet();
+        final missingStandalone = _standaloneCuratedProjects.where((p) {
+          final nameKey = p.name.toLowerCase().trim();
+          final titleKey = (p.displayTitle ?? p.name).toLowerCase().trim();
+          return !existingNames.contains(nameKey) &&
+              !existingTitles.contains(titleKey);
+        }).toList();
 
         final combinedRelevant = [...relevantProjects, ...missingStandalone];
 

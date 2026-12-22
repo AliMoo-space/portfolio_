@@ -58,6 +58,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
       case 'serv5-hub':
       case 'serv5_hub':
         return 1;
+      case 'amizan':
       case 'personal_expense_tracker':
         return 2;
       case 'workwise':
@@ -280,7 +281,9 @@ IconData _iconForProject(String name) {
   if (lower.contains('fit') || lower.contains('scale')) {
     return Icons.fitness_center_outlined;
   }
-  if (lower.contains('expense') || lower.contains('finance')) {
+  if (lower.contains('amizan') ||
+      lower.contains('expense') ||
+      lower.contains('finance')) {
     return Icons.account_balance_wallet_outlined;
   }
   if (lower.contains('serv5') || lower.contains('workwise')) {
