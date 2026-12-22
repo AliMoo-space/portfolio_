@@ -14,7 +14,9 @@ import '../../../../core/design_system/widgets/text/app_text.dart';
 import '../../../../core/utils/external_url_launcher.dart';
 import '../../data/models/project_model.dart';
 
-const String _defaultCoverAsset = 'assets/default_project_cover.jpg';
+import 'studio_fade_image.dart';
+
+const String _defaultCoverAsset = 'assets/default_project_cover.webp';
 
 /// Opens a responsive case-study view for [project]:
 /// centered editorial dialog on desktop/tablet, smooth sheet on mobile.
@@ -382,24 +384,20 @@ class _ProjectDetailSheetState extends State<_ProjectDetailSheet> {
     final bool isPortraitScreen =
         activeGalleryAsset != null && !_isCoverAsset(activeGalleryAsset);
 
-    Widget buildDefaultCover() => Image.asset(
-      _defaultCoverAsset,
+    Widget buildDefaultCover() => const StudioFadeAssetImage(
+      assetPath: _defaultCoverAsset,
       width: double.infinity,
       fit: BoxFit.cover,
       cacheWidth: 1200,
-      filterQuality: FilterQuality.medium,
-      gaplessPlayback: true,
     );
 
     final Widget imageWidget;
     if (effectiveAsset != null) {
-      imageWidget = Image.asset(
-        effectiveAsset,
+      imageWidget = StudioFadeAssetImage(
+        assetPath: effectiveAsset,
         width: double.infinity,
         fit: isPortraitScreen ? BoxFit.contain : BoxFit.cover,
         cacheWidth: isPortraitScreen ? 900 : 1200,
-        filterQuality: FilterQuality.medium,
-        gaplessPlayback: true,
         errorBuilder: (context, error, stackTrace) => buildDefaultCover(),
       );
     } else if (effectiveUrl != null) {

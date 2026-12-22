@@ -12,7 +12,9 @@ import '../../../../core/design_system/widgets/media/profile_photo_viewer.dart';
 import '../../../../core/design_system/widgets/text/app_text.dart';
 import '../widgets/studio_layout.dart';
 
-const String _formalPortraitAsset = 'assets/portrait_formal.jpg';
+import '../widgets/studio_fade_image.dart';
+
+const String _formalPortraitAsset = 'assets/portrait_formal.webp';
 const String _cvUrl =
     'https://drive.google.com/drive/folders/1axHapRU2vwj_838B8KlsThV3VgEh1oTa?usp=sharing';
 
@@ -677,20 +679,11 @@ class _ProfilePhotoHeroState extends State<ProfilePhotoHero> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.radius12),
-              child: Image.asset(
-                _formalPortraitAsset,
+              child: const StudioFadeAssetImage(
+                assetPath: _formalPortraitAsset,
                 fit: BoxFit.cover,
                 alignment: Alignment.topCenter,
                 cacheWidth: 360,
-                filterQuality: FilterQuality.medium,
-                gaplessPlayback: true,
-                errorBuilder: (context, error, stackTrace) => Image.asset(
-                  'assets/صوره رسميه بالبدله.jpeg',
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
-                  cacheWidth: 360,
-                  gaplessPlayback: true,
-                ),
               ),
             ),
           ),
@@ -758,21 +751,11 @@ class _ProfilePhotoHeroState extends State<ProfilePhotoHero> {
                             : 1.0,
                         duration: const Duration(milliseconds: 280),
                         curve: Curves.easeOutCubic,
-                        child: Image.asset(
-                          _formalPortraitAsset,
+                        child: const StudioFadeAssetImage(
+                          assetPath: _formalPortraitAsset,
                           fit: BoxFit.cover,
-                          alignment: const Alignment(0, -0.35),
+                          alignment: Alignment(0, -0.35),
                           cacheWidth: 880,
-                          filterQuality: FilterQuality.medium,
-                          gaplessPlayback: true,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Image.asset(
-                            'assets/صوره رسميه بالبدله.jpeg',
-                            fit: BoxFit.cover,
-                            alignment: Alignment.topCenter,
-                            cacheWidth: 880,
-                            gaplessPlayback: true,
-                          ),
                         ),
                       ),
                       Positioned(

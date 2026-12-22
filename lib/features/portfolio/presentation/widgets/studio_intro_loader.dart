@@ -71,21 +71,29 @@ class _StudioIntroOverlayState extends State<StudioIntroOverlay>
 
     if (!_precached && !_isInTest) {
       _precached = true;
-      // Warm up key portfolio imagery while the architectural intro plays.
+      // Prioritize the hero portrait first, then warm up lightweight WebP
+      // project covers so they never compete with above-the-fold bandwidth.
       precacheImage(
         ResizeImage(
-          const AssetImage('assets/portrait_formal.jpg'),
+          const AssetImage('assets/portrait_formal.webp'),
           width: 880,
         ),
         context,
-      );
-      precacheImage(
-        ResizeImage(
-          const AssetImage('assets/default_project_cover.jpg'),
-          width: 960,
-        ),
-        context,
-      );
+      ).whenComplete(() {
+        if (!mounted) return;
+        const secondaryCovers = [
+          'assets/default_project_cover.webp',
+          'assets/amizan_cover.webp',
+          'assets/discover_islam_cover.webp',
+          'assets/serv5_hub_cover.webp',
+        ];
+        for (final asset in secondaryCovers) {
+          precacheImage(
+            ResizeImage(AssetImage(asset), width: 960),
+            context,
+          );
+        }
+      });
     }
 
     if (!_dismissed && MediaQuery.of(context).disableAnimations) {

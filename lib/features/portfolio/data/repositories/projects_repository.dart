@@ -36,13 +36,13 @@ const _discoverIslamMeta = _CuratedProjectMeta(
       'https://apps.apple.com/eg/app/discover-islam/id6844071323?l=ar',
   playStoreUrl:
       'https://play.google.com/store/apps/details?id=com.app.islamicappp&hl=ar',
-  imageAsset: 'assets/discover_islam_cover.jpg',
+  imageAsset: 'assets/discover_islam_cover.webp',
   galleryAssets: [
-    'assets/discover_islam_cover.jpg',
-    'assets/discover_islam/home.jpg',
-    'assets/discover_islam/ai_assistant.jpg',
-    'assets/discover_islam/quran.jpg',
-    'assets/discover_islam/journey.jpg',
+    'assets/discover_islam_cover.webp',
+    'assets/discover_islam/home.webp',
+    'assets/discover_islam/ai_assistant.webp',
+    'assets/discover_islam/quran.webp',
+    'assets/discover_islam/journey.webp',
   ],
   highlights: [
     'Smart AI Assistant for asking any question about Islam with clear, respectful answers and guided prompts',
@@ -67,14 +67,14 @@ const _serv5HubMeta = _CuratedProjectMeta(
   description:
       'Enterprise Workforce & HR Management app published on the App Store. Unifies GPS-verified attendance check-in/out, real-time shift timers, attendance history & analytics, leave/permission requests, priority task tracking, and Arabic/English dark & light themes.',
   appStoreUrl: 'https://apps.apple.com/eg/app/serv5-hub/id6846438142?l=ar',
-  imageAsset: 'assets/serv5_hub_cover.jpg',
+  imageAsset: 'assets/serv5_hub_cover.webp',
   galleryAssets: [
-    'assets/serv5_hub_cover.jpg',
-    'assets/serv5_hub/home.jpg',
-    'assets/serv5_hub/attendance_details.jpg',
-    'assets/serv5_hub/attendance_history.jpg',
-    'assets/serv5_hub/tasks.jpg',
-    'assets/serv5_hub/login.jpg',
+    'assets/serv5_hub_cover.webp',
+    'assets/serv5_hub/home.webp',
+    'assets/serv5_hub/attendance_details.webp',
+    'assets/serv5_hub/attendance_history.webp',
+    'assets/serv5_hub/tasks.webp',
+    'assets/serv5_hub/login.webp',
   ],
   highlights: [
     'Geofenced GPS check-in & check-out with live shift timer, branch distance verification, and device/network validation',
@@ -99,13 +99,13 @@ const _amizanMeta = _CuratedProjectMeta(
   category: 'Personal Finance App',
   description:
       'Offline-First Personal Finance & Freelance Projects Tracker: Manual salary/financial periods that preserve real balance, daily expense & income tracking, fl_chart analytics, isolated client project vaults (receivables & team payouts), budgets, savings goals, recurring rules, JSON backup/restore, Arabic CSV export, and biometric lock.',
-  imageAsset: 'assets/amizan_cover.jpg',
+  imageAsset: 'assets/amizan_cover.webp',
   galleryAssets: [
-    'assets/amizan_cover.jpg',
-    'assets/amizan/home.jpg',
-    'assets/amizan/analytics.jpg',
-    'assets/amizan/projects.jpg',
-    'assets/amizan/add_transaction.jpg',
+    'assets/amizan_cover.webp',
+    'assets/amizan/home.webp',
+    'assets/amizan/analytics.webp',
+    'assets/amizan/projects.webp',
+    'assets/amizan/add_transaction.webp',
   ],
   highlights: [
     'Manual financial periods (e.g. salary cycles) with atomic DB reset carrying over the real accumulated balance',
@@ -139,7 +139,7 @@ const Map<String, _CuratedProjectMeta> _curatedMeta = {
         'HR Management Application: Authentication, attendance, leave management, performance tracking, and AI assistant. Includes location-based attendance, Dio token refresh, FCM/local notifications, Clean Architecture, BLoC/Cubit, and GoRouter.',
     playStoreUrl:
         'https://play.google.com/store/apps/details?id=com.alimohamed.workwise',
-    imageAsset: 'assets/workwise.jpg',
+    imageAsset: 'assets/workwise.webp',
     highlights: [
       'Geofenced GPS check-in & check-out with shift and attendance history tracking',
       'Automated Dio auth interceptor with seamless JWT token refresh and error mapping',
@@ -162,7 +162,7 @@ const Map<String, _CuratedProjectMeta> _curatedMeta = {
     category: 'Sharing Platform',
     description:
         'Community Sharing Platform: Peer-to-peer item/property rental, REST API integration, secure token storage, and loading/error handling.',
-    imageAsset: 'assets/rental_hub.png',
+    imageAsset: 'assets/rental_hub.webp',
     highlights: [
       'Peer-to-peer item and property listing, browsing, and community feed',
       'Wallet balance overview, transaction tracking, and card management UI',
@@ -249,12 +249,12 @@ class ProjectsRepository {
 
   /// Explicit curated showcase order for flagship projects.
   static const List<String> _curatedOrder = [
+    'amizan',
+    'personal_expense_tracker',
     'islamic_app',
     'discover_islam',
     'serv5-hub',
     'serv5_hub',
-    'amizan',
-    'personal_expense_tracker',
     'workwise',
     'rental_hub',
   ];

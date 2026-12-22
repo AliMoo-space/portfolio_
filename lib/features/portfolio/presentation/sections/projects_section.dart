@@ -20,9 +20,10 @@ import '../../data/models/project_model.dart';
 import '../cubit/projects_cubit.dart';
 import '../cubit/projects_state.dart';
 import '../widgets/project_detail_modal.dart';
+import '../widgets/studio_fade_image.dart';
 import '../widgets/studio_layout.dart';
 
-const String defaultProjectCoverAsset = 'assets/default_project_cover.jpg';
+const String defaultProjectCoverAsset = 'assets/default_project_cover.webp';
 
 class ProjectsSection extends StatefulWidget {
   const ProjectsSection({super.key});
@@ -52,14 +53,14 @@ class _ProjectsSectionState extends State<ProjectsSection> {
   int _projectPriority(ProjectModel project) {
     final key = project.name.toLowerCase().trim();
     switch (key) {
-      case 'islamic_app':
-      case 'discover_islam':
-        return 0;
-      case 'serv5-hub':
-      case 'serv5_hub':
-        return 1;
       case 'amizan':
       case 'personal_expense_tracker':
+        return 0;
+      case 'islamic_app':
+      case 'discover_islam':
+        return 1;
+      case 'serv5-hub':
+      case 'serv5_hub':
         return 2;
       case 'workwise':
         return 3;
@@ -303,7 +304,7 @@ IconData _iconForProject(String name) {
 
 /// Unified, pixel-aligned project showcase card.
 /// Displays custom screenshots when available and gracefully falls back to
-/// the studio default cover (`assets/default_project_cover.jpg`) with a
+/// the studio default cover (`assets/default_project_cover.webp`) with a
 /// distinct category icon pill so every project card feels cohesive.
 class ProjectCard extends StatefulWidget {
   final ProjectModel project;
@@ -360,13 +361,11 @@ class _ProjectCardState extends State<ProjectCard> {
   }
 
   Widget _buildDefaultCoverImage() {
-    return Image.asset(
-      defaultProjectCoverAsset,
+    return const StudioFadeAssetImage(
+      assetPath: defaultProjectCoverAsset,
       width: double.infinity,
       fit: BoxFit.cover,
       cacheWidth: 960,
-      filterQuality: FilterQuality.medium,
-      gaplessPlayback: true,
     );
   }
 
@@ -383,13 +382,11 @@ class _ProjectCardState extends State<ProjectCard> {
 
     final Widget visual;
     if (hasCustomAsset) {
-      visual = Image.asset(
-        widget.project.imageAsset!,
+      visual = StudioFadeAssetImage(
+        assetPath: widget.project.imageAsset!,
         width: double.infinity,
         fit: BoxFit.cover,
         cacheWidth: 960,
-        filterQuality: FilterQuality.medium,
-        gaplessPlayback: true,
         errorBuilder: (context, error, stackTrace) => _buildDefaultCoverImage(),
       );
     } else if (hasCustomNetwork) {

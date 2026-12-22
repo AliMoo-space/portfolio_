@@ -140,9 +140,9 @@ void main() {
     expect(
       projects.map((p) => p.name).toList(),
       equals([
+        'AMizan',
         'islamic_app',
         'serv5-hub',
-        'AMizan',
         'workwise',
         'rental_hub',
       ]),
@@ -153,7 +153,7 @@ void main() {
     expect(workwise.fork, isTrue);
     expect(workwise.description, contains('HR Management Application'));
     expect(workwise.playStoreUrl, isNotNull);
-    expect(workwise.imageAsset, equals('assets/workwise.jpg'));
+    expect(workwise.imageAsset, equals('assets/workwise.webp'));
 
     // Verification 3: Irrelevant 'test' and 'portfolio_' are excluded
     expect(projects.any((p) => p.name == 'test'), isFalse);
@@ -168,7 +168,7 @@ void main() {
     // Verification 5: Curated projects are present with their descriptions and assets
     final rental = projects.firstWhere((p) => p.name == 'rental_hub');
     expect(rental.description, contains('Community Sharing Platform'));
-    expect(rental.imageAsset, equals('assets/rental_hub.png'));
+    expect(rental.imageAsset, equals('assets/rental_hub.webp'));
 
     final amizan = projects.firstWhere(
       (p) => p.name == 'AMizan',
@@ -176,7 +176,7 @@ void main() {
     expect(amizan.displayTitle, equals('AMizan'));
     expect(amizan.category, equals('Personal Finance App'));
     expect(amizan.htmlUrl, equals('https://github.com/AliMoo-space/AMizan'));
-    expect(amizan.imageAsset, equals('assets/amizan_cover.jpg'));
+    expect(amizan.imageAsset, equals('assets/amizan_cover.webp'));
     expect(amizan.galleryAssets.length, equals(5));
     expect(amizan.techStack, contains('Drift / SQLite'));
 
@@ -193,7 +193,7 @@ void main() {
         'https://play.google.com/store/apps/details?id=com.app.islamicappp&hl=ar',
       ),
     );
-    expect(islamic.imageAsset, equals('assets/discover_islam_cover.jpg'));
+    expect(islamic.imageAsset, equals('assets/discover_islam_cover.webp'));
     expect(islamic.galleryAssets.length, equals(5));
 
     final serv5 = projects.firstWhere((p) => p.name == 'serv5-hub');
@@ -205,7 +205,7 @@ void main() {
       serv5.appStoreUrl,
       equals('https://apps.apple.com/eg/app/serv5-hub/id6846438142?l=ar'),
     );
-    expect(serv5.imageAsset, equals('assets/serv5_hub_cover.jpg'));
+    expect(serv5.imageAsset, equals('assets/serv5_hub_cover.webp'));
     expect(serv5.galleryAssets.length, equals(6));
   });
 }
