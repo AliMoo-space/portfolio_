@@ -18,10 +18,30 @@ Future<void> showProfilePhotoViewer(
   // HTTP headers forwarded to Image.network for protected image URLs.
   Map<String, String>? httpHeaders,
 }) {
-  return showDialog<void>(
+  final disableAnimations = MediaQuery.of(context).disableAnimations;
+  return showGeneralDialog<void>(
     context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Close image',
     barrierColor: Colors.black87,
-    builder: (context) {
+    transitionDuration:
+        disableAnimations ? Duration.zero : const Duration(milliseconds: 260),
+    transitionBuilder: (context, animation, secondaryAnimation, child) {
+      if (disableAnimations) return child;
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutQuart,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: Transform.scale(
+          scale: 0.94 + (curved.value * 0.06),
+          child: child,
+        ),
+      );
+    },
+    pageBuilder: (context, animation, secondaryAnimation) {
       final screenSize = MediaQuery.sizeOf(context);
       final Widget image;
       if (bytes != null) {

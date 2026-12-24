@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -13,6 +14,7 @@ import '../../../../core/design_system/widgets/text/app_text.dart';
 import '../widgets/studio_layout.dart';
 
 import '../widgets/studio_fade_image.dart';
+import '../widgets/studio_motion.dart';
 
 const String _formalPortraitAsset = 'assets/portrait_formal.webp';
 const String _cvUrl =
@@ -22,12 +24,14 @@ class HeroSection extends StatelessWidget {
   final VoidCallback onCheckOutTap;
   final Widget? navBar;
   final double topOffset;
+  final bool introReleased;
 
   const HeroSection({
     super.key,
     required this.onCheckOutTap,
     this.navBar,
     this.topOffset = 0,
+    this.introReleased = true,
   });
 
   Future<void> _launchURL(String url) async {
@@ -39,6 +43,39 @@ class HeroSection extends StatelessWidget {
     }
   }
 
+  Widget _stagger({
+    required Widget child,
+    required bool shouldAnimate,
+    required bool released,
+    required Duration delay,
+    double offsetY = 16.0,
+    double startScale = 1.0,
+  }) {
+    if (!shouldAnimate) return child;
+    final animated = child
+        .animate(target: released ? 1.0 : 0.0)
+        .fadeIn(
+          delay: delay,
+          duration: StudioMotion.reveal,
+          curve: StudioMotion.easeOut,
+        )
+        .moveY(
+          begin: offsetY,
+          end: 0,
+          delay: delay,
+          duration: StudioMotion.reveal,
+          curve: StudioMotion.easeOut,
+        );
+    if (startScale == 1.0) return animated;
+    return animated.scaleXY(
+      begin: startScale,
+      end: 1.0,
+      delay: delay,
+      duration: StudioMotion.reveal,
+      curve: StudioMotion.easeOut,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -46,6 +83,8 @@ class HeroSection extends StatelessWidget {
     final isDesktop = StudioLayout.isDesktop(size.width);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final disableAnimations = MediaQuery.of(context).disableAnimations;
+    final reduceAmbient = StudioMotion.shouldReduceAmbient(context);
+    final scrollOffset = StudioScrollScope.maybeOf(context)?.scrollOffset;
 
     final topInset = topOffset +
         (navBar != null
@@ -55,47 +94,77 @@ class HeroSection extends StatelessWidget {
     final double desktopMinHeight =
         isDesktop ? size.height.clamp(620.0, 960.0) : 0.0;
 
-    return Container(
-      width: double.infinity,
-      constraints: BoxConstraints(minHeight: desktopMinHeight),
+    final radialBackdrop = DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.canvas(isDark),
         gradient: RadialGradient(
           center: const Alignment(-0.75, -0.85),
           radius: 1.15,
           colors: [
-            AppColors.brand(isDark).withValues(alpha: isDark ? 0.055 : 0.04),
+            AppColors.brand(isDark).withValues(alpha: isDark ? 0.065 : 0.045),
             AppColors.canvas(isDark),
           ],
         ),
       ),
-      child: Column(
-        mainAxisAlignment:
-            isDesktop ? MainAxisAlignment.center : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
+    );
+
+    return Container(
+      width: double.infinity,
+      constraints: BoxConstraints(minHeight: desktopMinHeight),
+      color: AppColors.canvas(isDark),
+      child: Stack(
+        alignment: isDesktop ? Alignment.center : Alignment.topCenter,
         children: [
-          ?navBar,
-          StudioContainer(
-            padding: EdgeInsets.fromLTRB(
-              StudioLayout.horizontalPadding(size.width),
-              topInset,
-              StudioLayout.horizontalPadding(size.width),
-              bottomInset,
+          Positioned.fill(
+            child: ClipRect(
+              child: IgnorePointer(
+                child: (isDesktop && scrollOffset != null && !reduceAmbient)
+                    ? ValueListenableBuilder<double>(
+                        valueListenable: scrollOffset,
+                        builder: (context, offset, child) {
+                          final shift = (offset * 0.08).clamp(0.0, 28.0);
+                          return Transform.translate(
+                            offset: Offset(0, -shift),
+                            child: child,
+                          );
+                        },
+                        child: radialBackdrop,
+                      )
+                    : radialBackdrop,
+              ),
             ),
-            child: isDesktop
-                ? _buildDesktopLayout(
-                    context,
-                    size,
-                    isDark,
-                    disableAnimations,
-                  )
-                : _buildCompactLayout(
-                    context,
-                    size,
-                    isMobile,
-                    isDark,
-                    disableAnimations,
-                  ),
+          ),
+          Column(
+            mainAxisAlignment:
+                isDesktop ? MainAxisAlignment.center : MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ?navBar,
+              StudioContainer(
+                padding: EdgeInsets.fromLTRB(
+                  StudioLayout.horizontalPadding(size.width),
+                  topInset,
+                  StudioLayout.horizontalPadding(size.width),
+                  bottomInset,
+                ),
+                child: isDesktop
+                    ? _buildDesktopLayout(
+                        context,
+                        size,
+                        isDark,
+                        disableAnimations,
+                        reduceAmbient,
+                        scrollOffset,
+                      )
+                    : _buildCompactLayout(
+                        context,
+                        size,
+                        isMobile,
+                        isDark,
+                        disableAnimations,
+                        reduceAmbient,
+                      ),
+              ),
+            ],
           ),
         ],
       ),
@@ -107,67 +176,129 @@ class HeroSection extends StatelessWidget {
     Size size,
     bool isDark,
     bool disableAnimations,
+    bool reduceAmbient,
+    ValueListenable<double>? scrollOffset,
   ) {
+    final shouldAnimate = !reduceAmbient;
+    final released = introReleased || reduceAmbient;
+
     final leftColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _buildAvailabilityRow(isDark, disableAnimations),
+        _stagger(
+          shouldAnimate: shouldAnimate,
+          released: released,
+          delay: Duration.zero,
+          offsetY: 12,
+          child: _buildAvailabilityRow(isDark, disableAnimations),
+        ),
         const Gap(AppSpacing.space24),
-        AppText(
-          'Ali Mohamed',
-          style: AppTextStyles.heroName(
-            fontSize: size.width >= 1400
-                ? 72.0
-                : (size.width >= 1200 ? 64.0 : 54.0),
-            color: AppColors.ink(isDark),
+        _stagger(
+          shouldAnimate: shouldAnimate,
+          released: released,
+          delay: const Duration(milliseconds: 70),
+          offsetY: 20,
+          child: AppText(
+            'Ali Mohamed',
+            style: AppTextStyles.heroName(
+              fontSize: size.width >= 1400
+                  ? 72.0
+                  : (size.width >= 1200 ? 64.0 : 54.0),
+              color: AppColors.ink(isDark),
+            ),
           ),
         ),
         const Gap(AppSpacing.space12),
-        AppText(
-          'Flutter & Mobile Product Engineer',
-          style: AppTextStyles.heroSubtitle(
-            fontSize: size.width >= 1400
-                ? 34.0
-                : (size.width >= 1200 ? 30.0 : 26.0),
-            color: AppColors.inkMuted(isDark),
-          ),
-        ),
-        const Gap(AppSpacing.space24),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
+        _stagger(
+          shouldAnimate: shouldAnimate,
+          released: released,
+          delay: const Duration(milliseconds: 130),
+          offsetY: 18,
           child: AppText(
-            'I architect and ship production Flutter applications using Clean Architecture, BLoC/Cubit, and reliable REST & Firebase integrations — engineered to feel native on every screen.',
-            style: AppTextStyles.heroBio(
-              fontSize: size.width >= 1400 ? 17.5 : 16.5,
+            'Flutter & Mobile Product Engineer',
+            style: AppTextStyles.heroSubtitle(
+              fontSize: size.width >= 1400
+                  ? 34.0
+                  : (size.width >= 1200 ? 30.0 : 26.0),
               color: AppColors.inkMuted(isDark),
             ),
           ),
         ),
+        const Gap(AppSpacing.space24),
+        _stagger(
+          shouldAnimate: shouldAnimate,
+          released: released,
+          delay: const Duration(milliseconds: 190),
+          offsetY: 16,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: AppText(
+              'I architect and ship production Flutter applications using Clean Architecture, BLoC/Cubit, and reliable REST & Firebase integrations — engineered to feel native on every screen.',
+              style: AppTextStyles.heroBio(
+                fontSize: size.width >= 1400 ? 17.5 : 16.5,
+                color: AppColors.inkMuted(isDark),
+              ),
+            ),
+          ),
+        ),
         const Gap(AppSpacing.space32),
-        _buildActionButtons(
-          context: context,
-          isMobile: false,
-          isDark: isDark,
-          disableAnimations: disableAnimations,
+        _stagger(
+          shouldAnimate: shouldAnimate,
+          released: released,
+          delay: const Duration(milliseconds: 250),
+          offsetY: 14,
+          child: _buildActionButtons(
+            context: context,
+            isMobile: false,
+            isDark: isDark,
+            disableAnimations: disableAnimations,
+          ),
         ),
         const Gap(AppSpacing.space40),
-        _buildProofStrip(isDark, isMobile: false),
+        _stagger(
+          shouldAnimate: shouldAnimate,
+          released: released,
+          delay: const Duration(milliseconds: 310),
+          offsetY: 12,
+          child: _buildProofStrip(isDark, isMobile: false),
+        ),
       ],
+    );
+
+    final heroPhoto = ProfilePhotoHero(
+      size: size,
+      isMobile: false,
+      isDarkMode: isDark,
+      disableAnimations: disableAnimations,
+      onSocialTap: _launchURL,
     );
 
     final rightColumn = Align(
       alignment: Alignment.centerRight,
-      child: ProfilePhotoHero(
-        size: size,
-        isMobile: false,
-        isDarkMode: isDark,
-        disableAnimations: disableAnimations,
-        onSocialTap: _launchURL,
+      child: _stagger(
+        shouldAnimate: shouldAnimate,
+        released: released,
+        delay: const Duration(milliseconds: 110),
+        offsetY: 16,
+        startScale: 0.97,
+        child: (scrollOffset != null && !reduceAmbient)
+            ? ValueListenableBuilder<double>(
+                valueListenable: scrollOffset,
+                builder: (context, offset, child) {
+                  final shift = (offset * 0.05).clamp(0.0, 20.0);
+                  return Transform.translate(
+                    offset: Offset(0, -shift),
+                    child: child,
+                  );
+                },
+                child: heroPhoto,
+              )
+            : heroPhoto,
       ),
     );
 
-    final content = Row(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(flex: 7, child: leftColumn),
@@ -175,13 +306,6 @@ class HeroSection extends StatelessWidget {
         Expanded(flex: 5, child: rightColumn),
       ],
     );
-
-    if (disableAnimations) return content;
-
-    return content
-        .animate()
-        .fadeIn(duration: 480.ms, curve: Curves.easeOutCubic)
-        .slideY(begin: 0.025, end: 0, duration: 480.ms, curve: Curves.easeOutCubic);
   }
 
   Widget _buildCompactLayout(
@@ -190,6 +314,7 @@ class HeroSection extends StatelessWidget {
     bool isMobile,
     bool isDark,
     bool disableAnimations,
+    bool reduceAmbient,
   ) {
     final bool isTablet = !isMobile;
     final double nameSize = size.width < 360
@@ -302,18 +427,23 @@ class HeroSection extends StatelessWidget {
       ],
     );
 
-    if (disableAnimations) return content;
+    if (reduceAmbient) return content;
 
+    final released = introReleased;
     return content
-        .animate()
-        .fadeIn(duration: 420.ms, curve: Curves.easeOutCubic);
+        .animate(target: released ? 1.0 : 0.0)
+        .fadeIn(duration: StudioMotion.reveal, curve: StudioMotion.easeOut)
+        .moveY(begin: 14, end: 0, duration: StudioMotion.reveal, curve: StudioMotion.easeOut);
   }
 
   Widget _buildAvailabilityRow(bool isDark, bool disableAnimations) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _LiveStatusIndicator(disableAnimations: disableAnimations),
+        StudioLiveDot(
+          disableAnimations: disableAnimations,
+          color: AppColors.liveIndicator,
+        ),
         const Gap(AppSpacing.space8),
         Flexible(
           child: AppText(
@@ -460,46 +590,51 @@ class _PrimaryWorkButtonState extends State<_PrimaryWorkButton> {
     final bg = AppColors.brand(widget.isDark);
     final fg = AppColors.onBrand(widget.isDark);
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedContainer(
-        duration: MediaQuery.of(context).disableAnimations
-            ? Duration.zero
-            : const Duration(milliseconds: 180),
-        height: widget.height,
-        decoration: BoxDecoration(
-          color: _isHovered ? bg.withValues(alpha: 0.9) : bg,
-          borderRadius: BorderRadius.circular(AppRadius.radius12),
-        ),
-        child: Material(
-          color: AppColors.transparent,
-          child: InkWell(
-            onTap: widget.onTap,
+    return StudioPressScale(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _isHovered = true),
+        onExit: (_) => setState(() => _isHovered = false),
+        child: AnimatedContainer(
+          duration: StudioMotion.duration(context, StudioMotion.fast),
+          curve: StudioMotion.easeOut,
+          height: widget.height,
+          decoration: BoxDecoration(
+            color: _isHovered ? bg.withValues(alpha: 0.9) : bg,
             borderRadius: BorderRadius.circular(AppRadius.radius12),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: widget.isMobile ? 18.0 : 24.0,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AppText(
-                    'Selected Work',
-                    style: AppTextStyles.titleSmall.copyWith(
-                      fontSize: widget.isMobile ? 14.5 : 15.5,
-                      fontWeight: FontWeight.w600,
-                      color: fg,
+          ),
+          child: Material(
+            color: AppColors.transparent,
+            child: InkWell(
+              onTap: widget.onTap,
+              borderRadius: BorderRadius.circular(AppRadius.radius12),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: widget.isMobile ? 18.0 : 24.0,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppText(
+                      'Selected Work',
+                      style: AppTextStyles.titleSmall.copyWith(
+                        fontSize: widget.isMobile ? 14.5 : 15.5,
+                        fontWeight: FontWeight.w600,
+                        color: fg,
+                      ),
                     ),
-                  ),
-                  const Gap(AppSpacing.space8),
-                  Icon(
-                    Icons.south_rounded,
-                    size: 16,
-                    color: fg,
-                  ),
-                ],
+                    const Gap(AppSpacing.space8),
+                    StudioIconNudge(
+                      active: _isHovered,
+                      offset: const Offset(0, 2.5),
+                      child: Icon(
+                        Icons.south_rounded,
+                        size: 16,
+                        color: fg,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -555,53 +690,59 @@ class _DownloadCvButtonState extends State<DownloadCvButton> {
       button: true,
       label: 'Download CV',
       enabled: true,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _isHovered = true),
-        onExit: (_) => setState(() => _isHovered = false),
-        child: Focus(
-          onFocusChange: (focused) => setState(() => _isFocused = focused),
-          child: AnimatedContainer(
-            duration: disableAnimations
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            height: height,
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              borderRadius: BorderRadius.circular(AppRadius.radius12),
-              border: Border.all(color: borderColor, width: 1.2),
-            ),
-            child: Material(
-              color: AppColors.transparent,
-              child: InkWell(
-                onTap: widget.onTap,
+      child: StudioPressScale(
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _isHovered = true),
+          onExit: (_) => setState(() => _isHovered = false),
+          child: Focus(
+            onFocusChange: (focused) => setState(() => _isFocused = focused),
+            child: AnimatedContainer(
+              duration: disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              height: height,
+              decoration: BoxDecoration(
+                color: backgroundColor,
                 borderRadius: BorderRadius.circular(AppRadius.radius12),
-                hoverColor: AppColors.transparent,
-                highlightColor: AppColors.transparent,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 18.0 : 24.0,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.download_rounded,
-                        size: isMobile ? 16.0 : 17.5,
-                        color: foregroundColor,
-                      ),
-                      const Gap(AppSpacing.space8),
-                      AppText(
-                        'Download CV',
-                        style: AppTextStyles.titleSmall.copyWith(
-                          fontSize: isMobile ? 14.5 : 15.5,
-                          fontWeight: FontWeight.w600,
-                          color: foregroundColor,
+                border: Border.all(color: borderColor, width: 1.2),
+              ),
+              child: Material(
+                color: AppColors.transparent,
+                child: InkWell(
+                  onTap: widget.onTap,
+                  borderRadius: BorderRadius.circular(AppRadius.radius12),
+                  hoverColor: AppColors.transparent,
+                  highlightColor: AppColors.transparent,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isMobile ? 18.0 : 24.0,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        StudioIconNudge(
+                          active: active,
+                          offset: const Offset(0, 1.8),
+                          child: Icon(
+                            Icons.download_rounded,
+                            size: isMobile ? 16.0 : 17.5,
+                            color: foregroundColor,
+                          ),
                         ),
-                      ),
-                    ],
+                        const Gap(AppSpacing.space8),
+                        AppText(
+                          'Download CV',
+                          style: AppTextStyles.titleSmall.copyWith(
+                            fontSize: isMobile ? 14.5 : 15.5,
+                            fontWeight: FontWeight.w600,
+                            color: foregroundColor,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -698,157 +839,172 @@ class _ProfilePhotoHeroState extends State<ProfilePhotoHero> {
         ? (frameWidth * 1.12).clamp(390.0, 485.0)
         : 278.0;
 
-    return Container(
-      width: frameWidth,
-      padding: const EdgeInsets.all(AppSpacing.space12),
-      decoration: BoxDecoration(
-        color: AppColors.card(isDark),
-        borderRadius: BorderRadius.circular(AppRadius.radius20),
-        border: Border.all(
-          color: _isHovered
-              ? AppColors.hairlineStrong(isDark)
-              : AppColors.hairline(isDark),
-        ),
-        boxShadow: isDark
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.32),
-                  blurRadius: 28,
-                  offset: const Offset(0, 14),
-                ),
-              ]
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          MouseRegion(
-            cursor: SystemMouseCursors.click,
-            onEnter: (_) => setState(() => _isHovered = true),
-            onExit: (_) => setState(() => _isHovered = false),
-            child: GestureDetector(
-              onTap: () => showProfilePhotoViewer(
-                context,
-                imageAsset: _formalPortraitAsset,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: photoHeight,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.radius12),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      AnimatedScale(
-                        scale: (_isHovered && !widget.disableAnimations)
-                            ? 1.025
-                            : 1.0,
-                        duration: const Duration(milliseconds: 280),
-                        curve: Curves.easeOutCubic,
-                        child: const StudioFadeAssetImage(
-                          assetPath: _formalPortraitAsset,
-                          fit: BoxFit.cover,
-                          alignment: Alignment(0, -0.35),
-                          cacheWidth: 880,
-                        ),
-                      ),
-                      Positioned(
-                        top: 10,
-                        right: 10,
-                        child: AnimatedOpacity(
-                          opacity: _isHovered ? 1.0 : 0.0,
-                          duration: const Duration(milliseconds: 180),
-                          child: Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.58),
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.radius8),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.2),
-                              ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.radius20),
+      child: StudioCursorSheen(
+        sheenColor: isDark ? Colors.white : AppColors.brand(isDark),
+        maxAlpha: isDark ? 0.06 : 0.05,
+        radius: 260,
+        child: Container(
+          width: frameWidth,
+          padding: const EdgeInsets.all(AppSpacing.space12),
+          decoration: BoxDecoration(
+            color: AppColors.card(isDark),
+            borderRadius: BorderRadius.circular(AppRadius.radius20),
+            border: Border.all(
+              color: _isHovered
+                  ? AppColors.hairlineStrong(isDark)
+                  : AppColors.hairline(isDark),
+            ),
+            boxShadow: isDark
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.32),
+                      blurRadius: 28,
+                      offset: const Offset(0, 14),
+                    ),
+                  ]
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                onEnter: (_) => setState(() => _isHovered = true),
+                onExit: (_) => setState(() => _isHovered = false),
+                child: GestureDetector(
+                  onTap: () => showProfilePhotoViewer(
+                    context,
+                    imageAsset: _formalPortraitAsset,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: photoHeight,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.radius12),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          AnimatedScale(
+                            scale: (_isHovered && !widget.disableAnimations)
+                                ? 1.028
+                                : 1.0,
+                            duration: StudioMotion.duration(
+                              context,
+                              const Duration(milliseconds: 300),
                             ),
-                            child: const Icon(
-                              Icons.open_in_full_rounded,
-                              size: 15,
-                              color: Colors.white,
+                            curve: StudioMotion.easeOut,
+                            child: const StudioFadeAssetImage(
+                              assetPath: _formalPortraitAsset,
+                              fit: BoxFit.cover,
+                              alignment: Alignment(0, -0.35),
+                              cacheWidth: 880,
                             ),
                           ),
+                          Positioned(
+                            top: 10,
+                            right: 10,
+                            child: AnimatedOpacity(
+                              opacity: _isHovered ? 1.0 : 0.0,
+                              duration: StudioMotion.duration(
+                                context,
+                                StudioMotion.fast,
+                              ),
+                              child: Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.58),
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.radius8),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.2),
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.open_in_full_rounded,
+                                  size: 15,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (isDesktop) ...[
+                const Gap(AppSpacing.space12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AppText(
+                              'B.Sc. Computer Science',
+                              style: AppTextStyles.labelMedium.copyWith(
+                                fontSize: 13.0,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              color: AppColors.ink(isDark),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const Gap(2),
+                            AppText(
+                              'Flutter & Clean Architecture',
+                              style: AppTextStyles.labelSmall.copyWith(
+                                fontSize: 12.0,
+                              ),
+                              color: AppColors.inkSubtle(isDark),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
+                      ),
+                      const Gap(AppSpacing.space8),
+                      _SocialMiniButton(
+                        icon: FontAwesomeIcons.github,
+                        tooltip: 'GitHub',
+                        isDark: isDark,
+                        onTap: () => _openUrl('https://github.com/AliMoo-space'),
+                      ),
+                      const Gap(6),
+                      _SocialMiniButton(
+                        icon: FontAwesomeIcons.linkedinIn,
+                        tooltip: 'LinkedIn',
+                        isDark: isDark,
+                        onTap: () => _openUrl(
+                          'https://www.linkedin.com/in/ali-flutter-dev/',
+                        ),
+                      ),
+                      const Gap(6),
+                      _SocialMiniButton(
+                        icon: FontAwesomeIcons.whatsapp,
+                        tooltip: 'WhatsApp',
+                        isDark: isDark,
+                        onTap: () => _openUrl('https://wa.me/201551713043'),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ),
+              ],
+            ],
           ),
-          if (isDesktop) ...[
-            const Gap(AppSpacing.space12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText(
-                          'B.Sc. Computer Science',
-                          style: AppTextStyles.labelMedium.copyWith(
-                            fontSize: 13.0,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          color: AppColors.ink(isDark),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const Gap(2),
-                        AppText(
-                          'Flutter & Clean Architecture',
-                          style: AppTextStyles.labelSmall.copyWith(
-                            fontSize: 12.0,
-                          ),
-                          color: AppColors.inkSubtle(isDark),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Gap(AppSpacing.space8),
-                  _SocialMiniButton(
-                    icon: FontAwesomeIcons.github,
-                    tooltip: 'GitHub',
-                    isDark: isDark,
-                    onTap: () => _openUrl('https://github.com/AliMoo-space'),
-                  ),
-                  const Gap(6),
-                  _SocialMiniButton(
-                    icon: FontAwesomeIcons.linkedinIn,
-                    tooltip: 'LinkedIn',
-                    isDark: isDark,
-                    onTap: () =>
-                        _openUrl('https://www.linkedin.com/in/ali-flutter-dev/'),
-                  ),
-                  const Gap(6),
-                  _SocialMiniButton(
-                    icon: FontAwesomeIcons.whatsapp,
-                    tooltip: 'WhatsApp',
-                    isDark: isDark,
-                    onTap: () => _openUrl('https://wa.me/201551713043'),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -878,126 +1034,40 @@ class _SocialMiniButtonState extends State<_SocialMiniButton> {
   Widget build(BuildContext context) {
     return Tooltip(
       message: widget.tooltip,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _isHovered = true),
-        onExit: (_) => setState(() => _isHovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: MediaQuery.of(context).disableAnimations
-                ? Duration.zero
-                : const Duration(milliseconds: 160),
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: _isHovered
-                  ? AppColors.brandTint(widget.isDark)
-                  : AppColors.panel(widget.isDark),
-              borderRadius: BorderRadius.circular(AppRadius.radius8),
-              border: Border.all(
+      child: StudioPressScale(
+        pressedScale: 0.94,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _isHovered = true),
+          onExit: (_) => setState(() => _isHovered = false),
+          child: GestureDetector(
+            onTap: widget.onTap,
+            child: AnimatedContainer(
+              duration: StudioMotion.duration(context, StudioMotion.fast),
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
                 color: _isHovered
-                    ? AppColors.brandBorder(widget.isDark)
-                    : AppColors.hairline(widget.isDark),
+                    ? AppColors.brandTint(widget.isDark)
+                    : AppColors.panel(widget.isDark),
+                borderRadius: BorderRadius.circular(AppRadius.radius8),
+                border: Border.all(
+                  color: _isHovered
+                      ? AppColors.brandBorder(widget.isDark)
+                      : AppColors.hairline(widget.isDark),
+                ),
               ),
-            ),
-            child: Center(
-              child: FaIcon(
-                widget.icon,
-                size: 14.5,
-                color: _isHovered
-                    ? AppColors.brand(widget.isDark)
-                    : AppColors.inkMuted(widget.isDark),
+              child: Center(
+                child: FaIcon(
+                  widget.icon,
+                  size: 14.5,
+                  color: _isHovered
+                      ? AppColors.brand(widget.isDark)
+                      : AppColors.inkMuted(widget.isDark),
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-bool get _isInTest =>
-    WidgetsBinding.instance.runtimeType.toString().contains('Test');
-
-class _LiveStatusIndicator extends StatefulWidget {
-  final bool disableAnimations;
-
-  const _LiveStatusIndicator({required this.disableAnimations});
-
-  @override
-  State<_LiveStatusIndicator> createState() => _LiveStatusIndicatorState();
-}
-
-class _LiveStatusIndicatorState extends State<_LiveStatusIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2000),
-    );
-    if (!widget.disableAnimations && !_isInTest) {
-      _controller.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.disableAnimations || _isInTest) {
-      return Container(
-        width: 8,
-        height: 8,
-        decoration: const BoxDecoration(
-          color: AppColors.liveIndicator,
-          shape: BoxShape.circle,
-        ),
-      );
-    }
-
-    return RepaintBoundary(
-      child: SizedBox(
-        width: 12,
-        height: 12,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                Transform.scale(
-                  scale: 1.0 + (_controller.value * 0.9),
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.liveIndicator.withValues(
-                        alpha: (1.0 - _controller.value) * 0.45,
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    color: AppColors.liveIndicator,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ],
-            );
-          },
         ),
       ),
     );

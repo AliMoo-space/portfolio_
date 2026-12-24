@@ -5,6 +5,7 @@ import '../../../../core/design_system/colors/app_colors.dart';
 import '../../../../core/design_system/spacing/app_spacing.dart';
 import '../../../../core/design_system/typography/app_text_styles.dart';
 import '../../../../core/design_system/widgets/text/app_text.dart';
+import 'studio_motion.dart';
 
 enum PortfolioSection { hero, projects, about, skills, contact }
 
@@ -30,6 +31,11 @@ abstract final class StudioLayout {
     if (width < 1024) return 72.0;
     return 88.0;
   }
+
+  /// Shared decode widths so [StudioIntroOverlay] precache and [ProjectCard]
+  /// share identical `ResizeImage` keys and guarantee an `ImageCache` hit.
+  static int portraitCacheWidth(double width) => isMobile(width) ? 360 : 880;
+  static int coverCacheWidth(double width) => isMobile(width) ? 540 : 720;
 }
 
 /// Full-width (100%) responsive container with balanced architectural gutters.
@@ -116,12 +122,11 @@ class StudioSectionHeader extends StatelessWidget {
       ],
     );
 
+    final Widget headerContent;
     if (trailing == null) {
-      return titleBlock;
-    }
-
-    if (isMobile) {
-      return Column(
+      headerContent = titleBlock;
+    } else if (isMobile) {
+      headerContent = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           titleBlock,
@@ -129,15 +134,21 @@ class StudioSectionHeader extends StatelessWidget {
           trailing!,
         ],
       );
+    } else {
+      headerContent = Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(child: titleBlock),
+          const Gap(AppSpacing.space24),
+          trailing!,
+        ],
+      );
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(child: titleBlock),
-        const Gap(AppSpacing.space24),
-        trailing!,
-      ],
+    return StudioScrollReveal(
+      offsetY: 14,
+      duration: const Duration(milliseconds: 460),
+      child: headerContent,
     );
   }
 }
@@ -150,10 +161,7 @@ class StudioSectionDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return StudioContainer(
-      child: Container(
-        height: 1,
-        color: AppColors.hairline(isDark),
-      ),
+      child: StudioDividerDraw(color: AppColors.hairline(isDark)),
     );
   }
 }

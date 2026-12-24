@@ -15,31 +15,60 @@ import '../../../../core/utils/external_url_launcher.dart';
 import '../../data/models/project_model.dart';
 
 import 'studio_fade_image.dart';
+import 'studio_motion.dart';
 
 const String _defaultCoverAsset = 'assets/default_project_cover.webp';
 
 /// Opens a responsive case-study view for [project]:
-/// centered editorial dialog on desktop/tablet, smooth sheet on mobile.
+/// centered editorial dialog with crisp fade/scale on desktop/tablet,
+/// smooth bottom sheet on mobile.
 Future<void> showProjectDetailModal(
   BuildContext context,
   ProjectModel project,
 ) {
   final width = MediaQuery.sizeOf(context).width;
   final isMobile = width < 680;
+  final disableAnimations = MediaQuery.of(context).disableAnimations;
 
   if (isMobile) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.transparent,
+      sheetAnimationStyle: AnimationStyle(
+        duration: disableAnimations ? Duration.zero : StudioMotion.modal,
+        reverseDuration: disableAnimations ? Duration.zero : StudioMotion.fast,
+        curve: StudioMotion.easeOut,
+      ),
       builder: (ctx) => _ProjectDetailSheet(project: project, isSheet: true),
     );
   }
 
-  return showDialog<void>(
+  return showGeneralDialog<void>(
     context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Close details',
     barrierColor: Colors.black.withValues(alpha: 0.65),
-    builder: (ctx) => Dialog(
+    transitionDuration: disableAnimations ? Duration.zero : StudioMotion.modal,
+    transitionBuilder: (ctx, animation, secondaryAnimation, child) {
+      if (disableAnimations) return child;
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: StudioMotion.easeOut,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: Transform.translate(
+          offset: Offset(0, (1.0 - curved.value) * 14.0),
+          child: Transform.scale(
+            scale: 0.955 + (curved.value * 0.045),
+            child: child,
+          ),
+        ),
+      );
+    },
+    pageBuilder: (ctx, animation, secondaryAnimation) => Dialog(
       backgroundColor: AppColors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 32),
       child: ConstrainedBox(
@@ -413,6 +442,9 @@ class _ProjectDetailSheetState extends State<_ProjectDetailSheet> {
       imageWidget = buildDefaultCover();
     }
 
+    final mediaKey = ValueKey<String>(effectiveAsset ?? effectiveUrl ?? 'default');
+    final switchDuration = StudioMotion.duration(context, StudioMotion.normal);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -424,61 +456,89 @@ class _ProjectDetailSheetState extends State<_ProjectDetailSheet> {
               imageAsset: effectiveAsset,
               imageUrl: effectiveUrl,
             ),
-            child: AspectRatio(
-              aspectRatio: isPortraitScreen ? 4 / 3 : 16 / 9,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isPortraitScreen
-                      ? AppColors.darkCanvas
-                      : AppColors.panel(isDark),
-                  borderRadius: BorderRadius.circular(AppRadius.radius12),
-                  border: Border.all(color: AppColors.hairline(isDark)),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.radius12),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: isPortraitScreen ? 10 : 0,
-                        ),
-                        child: imageWidget,
-                      ),
-                      Positioned(
-                        right: 10,
-                        bottom: 10,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.68),
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.radius8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.zoom_in_rounded,
-                                size: 14,
-                                color: Colors.white,
+            child: AnimatedSize(
+              duration: switchDuration,
+              curve: StudioMotion.easeOut,
+              alignment: Alignment.topCenter,
+              child: AspectRatio(
+                aspectRatio: isPortraitScreen ? 4 / 3 : 16 / 9,
+                child: AnimatedContainer(
+                  duration: switchDuration,
+                  curve: StudioMotion.easeOut,
+                  decoration: BoxDecoration(
+                    color: isPortraitScreen
+                        ? AppColors.darkCanvas
+                        : AppColors.panel(isDark),
+                    borderRadius: BorderRadius.circular(AppRadius.radius12),
+                    border: Border.all(color: AppColors.hairline(isDark)),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.radius12),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        AnimatedSwitcher(
+                          duration: switchDuration,
+                          switchInCurve: StudioMotion.easeOut,
+                          switchOutCurve: Curves.easeInCubic,
+                          transitionBuilder: (child, animation) {
+                            if (MediaQuery.of(context).disableAnimations) {
+                              return child;
+                            }
+                            return FadeTransition(
+                              opacity: animation,
+                              child: ScaleTransition(
+                                scale: Tween<double>(begin: 0.985, end: 1.0)
+                                    .animate(animation),
+                                child: child,
                               ),
-                              const Gap(5),
-                              AppText(
-                                'Inspect preview',
-                                style: AppTextStyles.labelSmall.copyWith(
-                                  fontSize: 11.5,
+                            );
+                          },
+                          child: SizedBox.expand(
+                            key: mediaKey,
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                vertical: isPortraitScreen ? 10 : 0,
+                              ),
+                              child: imageWidget,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          right: 10,
+                          bottom: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.68),
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.radius8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.zoom_in_rounded,
+                                  size: 14,
                                   color: Colors.white,
                                 ),
-                              ),
-                            ],
+                                const Gap(5),
+                                AppText(
+                                  'Inspect preview',
+                                  style: AppTextStyles.labelSmall.copyWith(
+                                    fontSize: 11.5,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -496,39 +556,44 @@ class _ProjectDetailSheetState extends State<_ProjectDetailSheet> {
               itemBuilder: (context, index) {
                 final selected = index == _selectedGalleryIndex;
                 final label = _galleryLabel(gallery[index], index);
-                return MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    onTap: () => setState(() => _selectedGalleryIndex = index),
-                    child: AnimatedContainer(
-                      duration: MediaQuery.of(context).disableAnimations
-                          ? Duration.zero
-                          : const Duration(milliseconds: 160),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? AppColors.brandTint(isDark)
-                            : AppColors.panel(isDark),
-                        borderRadius: BorderRadius.circular(AppRadius.radius8),
-                        border: Border.all(
-                          color: selected
-                              ? AppColors.brand(isDark)
-                              : AppColors.hairline(isDark),
+                return StudioPressScale(
+                  pressedScale: 0.95,
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => setState(() => _selectedGalleryIndex = index),
+                      child: AnimatedContainer(
+                        duration: StudioMotion.duration(
+                          context,
+                          StudioMotion.fast,
                         ),
-                      ),
-                      child: Center(
-                        child: AppText(
-                          label,
-                          style: AppTextStyles.labelSmall.copyWith(
-                            fontSize: 12.0,
-                            fontWeight:
-                                selected ? FontWeight.w600 : FontWeight.w500,
+                        curve: StudioMotion.easeOut,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? AppColors.brandTint(isDark)
+                              : AppColors.panel(isDark),
+                          borderRadius: BorderRadius.circular(AppRadius.radius8),
+                          border: Border.all(
                             color: selected
                                 ? AppColors.brand(isDark)
-                                : AppColors.inkMuted(isDark),
+                                : AppColors.hairline(isDark),
+                          ),
+                        ),
+                        child: Center(
+                          child: AppText(
+                            label,
+                            style: AppTextStyles.labelSmall.copyWith(
+                              fontSize: 12.0,
+                              fontWeight:
+                                  selected ? FontWeight.w600 : FontWeight.w500,
+                              color: selected
+                                  ? AppColors.brand(isDark)
+                                  : AppColors.inkMuted(isDark),
+                            ),
                           ),
                         ),
                       ),
@@ -661,7 +726,7 @@ class _ModalBadgeState extends State<_ModalBadge> {
   Widget build(BuildContext context) {
     final isInteractive = widget.onTap != null;
     final badge = AnimatedContainer(
-      duration: const Duration(milliseconds: 140),
+      duration: StudioMotion.duration(context, const Duration(milliseconds: 140)),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: widget.color.withValues(
@@ -703,14 +768,17 @@ class _ModalBadgeState extends State<_ModalBadge> {
 
     if (!isInteractive) return badge;
 
-    final interactive = MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: badge,
+    final interactive = StudioPressScale(
+      pressedScale: 0.94,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _isHovered = true),
+        onExit: (_) => setState(() => _isHovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: badge,
+        ),
       ),
     );
 

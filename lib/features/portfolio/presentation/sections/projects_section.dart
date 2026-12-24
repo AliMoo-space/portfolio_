@@ -22,6 +22,7 @@ import '../cubit/projects_state.dart';
 import '../widgets/project_detail_modal.dart';
 import '../widgets/studio_fade_image.dart';
 import '../widgets/studio_layout.dart';
+import '../widgets/studio_motion.dart';
 
 const String defaultProjectCoverAsset = 'assets/default_project_cover.webp';
 
@@ -105,24 +106,38 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                         'Shipped mobile applications and open-source Flutter repositories. Select any project to inspect architecture and details.',
                   ),
                   Gap(isMobile ? AppSpacing.space24 : AppSpacing.space40),
-                  if (state is ProjectsLoading)
-                    _buildLoadingState(isDark, isMobile)
-                  else if (state is ProjectsError)
-                    AppErrorState(
-                      message: state.message,
-                      buttonText: 'Try Again',
-                      onRetry: () =>
-                          context.read<ProjectsCubit>().fetchProjects(),
-                    )
-                  else if (state is ProjectsLoaded)
-                    _buildProjectsGrid(
-                      context,
-                      state.projects,
-                      isMobile,
-                      isDark,
-                    )
-                  else
-                    const SizedBox.shrink(),
+                  AnimatedSwitcher(
+                    duration: StudioMotion.duration(context, StudioMotion.normal),
+                    switchInCurve: StudioMotion.easeOut,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: switch (state) {
+                      ProjectsLoading() => KeyedSubtree(
+                          key: const ValueKey('projects-loading'),
+                          child: _buildLoadingState(isDark, isMobile),
+                        ),
+                      ProjectsError(:final message) => KeyedSubtree(
+                          key: const ValueKey('projects-error'),
+                          child: AppErrorState(
+                            message: message,
+                            buttonText: 'Try Again',
+                            onRetry: () =>
+                                context.read<ProjectsCubit>().fetchProjects(),
+                          ),
+                        ),
+                      ProjectsLoaded(:final projects) => KeyedSubtree(
+                          key: const ValueKey('projects-loaded'),
+                          child: _buildProjectsGrid(
+                            context,
+                            projects,
+                            isMobile,
+                            isDark,
+                          ),
+                        ),
+                      _ => const SizedBox.shrink(
+                          key: ValueKey('projects-idle'),
+                        ),
+                    },
+                  ),
                   Gap(isMobile ? AppSpacing.space32 : AppSpacing.space40),
                   Align(
                     alignment: isMobile ? Alignment.center : Alignment.centerLeft,
@@ -149,40 +164,35 @@ class _ProjectsSectionState extends State<ProjectsSection> {
   }
 
   Widget _buildLoadingState(bool isDark, bool isMobile) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: AppCard(
-          backgroundColor: AppColors.card(isDark),
-          borderRadius: AppRadius.radius16,
-          border: Border.all(color: AppColors.hairline(isDark)),
-          boxShadow: const [],
-          padding: EdgeInsets.symmetric(
-            vertical: isMobile ? AppSpacing.space32 : AppSpacing.space40,
-            horizontal: AppSpacing.space24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const AppLoader.large(),
-              const Gap(AppSpacing.space20),
-              AppText(
-                'Loading GitHub repositories',
-                style: AppTextStyles.titleMedium,
-                color: AppColors.ink(isDark),
-                textAlign: TextAlign.center,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final int columns = width >= 1040 ? 3 : (width >= 600 ? 2 : 1);
+        final double gap = width >= 1040 ? AppSpacing.space24 : AppSpacing.space20;
+        final int count = columns == 1 ? 2 : columns;
+
+        if (columns == 1) {
+          return Column(
+            children: List.generate(
+              count,
+              (index) => Padding(
+                padding: EdgeInsets.only(bottom: index == count - 1 ? 0 : gap),
+                child: _ProjectCardSkeleton(isDark: isDark),
               ),
-              const Gap(AppSpacing.space8),
-              AppText(
-                'Fetching case studies and latest updates...',
-                style: AppTextStyles.bodySmall,
-                color: AppColors.inkMuted(isDark),
-                textAlign: TextAlign.center,
-              ),
+            ),
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (int col = 0; col < columns; col++) ...[
+              if (col > 0) Gap(gap),
+              Expanded(child: _ProjectCardSkeleton(isDark: isDark)),
             ],
-          ),
-        ),
-      ),
+          ],
+        );
+      },
     );
   }
 
@@ -220,10 +230,14 @@ class _ProjectsSectionState extends State<ProjectsSection> {
               final isLast = entry.key == sorted.length - 1;
               return Padding(
                 padding: EdgeInsets.only(bottom: isLast ? 0 : AppSpacing.space20),
-                child: RepaintBoundary(
-                  child: ProjectCard(
-                    key: ValueKey(entry.value.name),
-                    project: entry.value,
+                child: StudioScrollReveal(
+                  offsetY: 16,
+                  delay: Duration(milliseconds: (entry.key.clamp(0, 2)) * 45),
+                  child: RepaintBoundary(
+                    child: ProjectCard(
+                      key: ValueKey(entry.value.name),
+                      project: entry.value,
+                    ),
                   ),
                 ),
               );
@@ -244,10 +258,14 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                     if (col > 0) Gap(gap),
                     Expanded(
                       child: (i + col) < sorted.length
-                          ? RepaintBoundary(
-                              child: ProjectCard(
-                                key: ValueKey(sorted[i + col].name),
-                                project: sorted[i + col],
+                          ? StudioScrollReveal(
+                              offsetY: 18,
+                              delay: Duration(milliseconds: col * 55),
+                              child: RepaintBoundary(
+                                child: ProjectCard(
+                                  key: ValueKey(sorted[i + col].name),
+                                  project: sorted[i + col],
+                                ),
                               ),
                             )
                           : const SizedBox.shrink(),
@@ -360,18 +378,19 @@ class _ProjectCardState extends State<ProjectCard> {
     ];
   }
 
-  Widget _buildDefaultCoverImage() {
-    return const StudioFadeAssetImage(
+  Widget _buildDefaultCoverImage(int cacheWidth) {
+    return StudioFadeAssetImage(
       assetPath: defaultProjectCoverAsset,
       width: double.infinity,
       fit: BoxFit.cover,
-      cacheWidth: 960,
+      cacheWidth: cacheWidth,
     );
   }
 
   Widget _buildCoverMedia(
     bool isDark,
     bool disableAnimations,
+    int cacheWidth,
   ) {
     final bool hasCustomAsset = widget.project.imageAsset != null;
     final bool hasCustomNetwork =
@@ -386,23 +405,25 @@ class _ProjectCardState extends State<ProjectCard> {
         assetPath: widget.project.imageAsset!,
         width: double.infinity,
         fit: BoxFit.cover,
-        cacheWidth: 960,
-        errorBuilder: (context, error, stackTrace) => _buildDefaultCoverImage(),
+        cacheWidth: cacheWidth,
+        errorBuilder: (context, error, stackTrace) =>
+            _buildDefaultCoverImage(cacheWidth),
       );
     } else if (hasCustomNetwork) {
       visual = CachedNetworkImage(
         imageUrl: widget.project.imageUrl!,
         width: double.infinity,
         fit: BoxFit.cover,
-        memCacheWidth: 960,
+        memCacheWidth: cacheWidth,
         placeholder: (context, url) => Container(
           color: AppColors.panel(isDark),
           child: const Center(child: AppLoader.small()),
         ),
-        errorWidget: (context, url, error) => _buildDefaultCoverImage(),
+        errorWidget: (context, url, error) =>
+            _buildDefaultCoverImage(cacheWidth),
       );
     } else {
-      visual = _buildDefaultCoverImage();
+      visual = _buildDefaultCoverImage(cacheWidth);
     }
 
     return AspectRatio(
@@ -414,8 +435,11 @@ class _ProjectCardState extends State<ProjectCard> {
             color: AppColors.panel(isDark),
             child: AnimatedScale(
               scale: (_isHovered && !disableAnimations) ? 1.035 : 1.0,
-              duration: const Duration(milliseconds: 280),
-              curve: Curves.easeOutCubic,
+              duration: StudioMotion.duration(
+                context,
+                const Duration(milliseconds: 300),
+              ),
+              curve: StudioMotion.easeOut,
               child: visual,
             ),
           ),
@@ -499,7 +523,9 @@ class _ProjectCardState extends State<ProjectCard> {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = StudioLayout.isMobile(MediaQuery.sizeOf(context).width);
+    final viewportWidth = MediaQuery.sizeOf(context).width;
+    final isMobile = StudioLayout.isMobile(viewportWidth);
+    final coverCacheWidth = StudioLayout.coverCacheWidth(viewportWidth);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final disableAnimations = MediaQuery.of(context).disableAnimations;
 
@@ -511,187 +537,207 @@ class _ProjectCardState extends State<ProjectCard> {
         .take(3)
         .toList();
 
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: () => showProjectDetailModal(context, widget.project),
-        child: AnimatedContainer(
-          duration: disableAnimations
-              ? Duration.zero
-              : const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            color: AppColors.card(isDark),
-            borderRadius: BorderRadius.circular(AppRadius.radius16),
-            border: Border.all(
-              color: _isHovered
-                  ? AppColors.brand(isDark)
-                  : AppColors.hairline(isDark),
-              width: 1,
+    return StudioPressScale(
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _isHovered = true),
+        onExit: (_) => setState(() => _isHovered = false),
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => showProjectDetailModal(context, widget.project),
+          child: AnimatedContainer(
+            duration: StudioMotion.duration(context, const Duration(milliseconds: 200)),
+            curve: StudioMotion.easeOut,
+            transform: Matrix4.translationValues(
+              0,
+              (_isHovered && !disableAnimations) ? -4.0 : 0.0,
+              0,
             ),
-            boxShadow: _isHovered
-                ? [
-                    BoxShadow(
-                      color: AppColors.brand(isDark).withValues(
-                        alpha: isDark ? 0.12 : 0.08,
-                      ),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ]
-                : (isDark
-                    ? const []
-                    : [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.03),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
+            decoration: BoxDecoration(
+              color: AppColors.card(isDark),
+              borderRadius: BorderRadius.circular(AppRadius.radius16),
+              border: Border.all(
+                color: _isHovered
+                    ? AppColors.brand(isDark)
+                    : AppColors.hairline(isDark),
+                width: 1,
+              ),
+              boxShadow: _isHovered
+                  ? [
+                      BoxShadow(
+                        color: AppColors.brand(isDark).withValues(
+                          alpha: isDark ? 0.14 : 0.09,
                         ),
-                      ]),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.radius16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildCoverMedia(isDark, disableAnimations),
-                Padding(
-                  padding: EdgeInsets.all(isMobile ? 16.0 : 16.0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Title + Action Icons
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                        blurRadius: 24,
+                        offset: const Offset(0, 12),
+                      ),
+                    ]
+                  : (isDark
+                      ? const []
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.03),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.radius16),
+              child: StudioCursorSheen(
+                sheenColor: isDark ? Colors.white : AppColors.brand(isDark),
+                maxAlpha: isDark ? 0.055 : 0.045,
+                radius: 220,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildCoverMedia(isDark, disableAnimations, coverCacheWidth),
+                    Padding(
+                      padding: EdgeInsets.all(isMobile ? 16.0 : 16.0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: AppText(
-                              widget.project.displayTitle ??
-                                  widget.project.name,
-                              style: AppTextStyles.cardHeading(
-                                fontSize: isMobile ? 17.5 : 18.0,
-                                color: _isHovered
-                                    ? AppColors.brand(isDark)
-                                    : AppColors.ink(isDark),
+                          // Title + Action Icons
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: AppText(
+                                  widget.project.displayTitle ??
+                                      widget.project.name,
+                                  style: AppTextStyles.cardHeading(
+                                    fontSize: isMobile ? 17.5 : 18.0,
+                                    color: _isHovered
+                                        ? AppColors.brand(isDark)
+                                        : AppColors.ink(isDark),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                              maxLines: 1,
+                              const Gap(AppSpacing.space8),
+                              ..._buildActionButtons(isDark),
+                            ],
+                          ),
+
+                          const Gap(AppSpacing.space8),
+
+                          // Consistent 2-line description slot for aligned sibling cards
+                          SizedBox(
+                            height: 40,
+                            child: AppText(
+                              widget.project.description.isNotEmpty
+                                  ? widget.project.description
+                                  : 'A dedicated Flutter project focusing on clean architecture and reliable UX.',
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                fontSize: 13.5,
+                                height: 1.45,
+                              ),
+                              color: AppColors.inkMuted(isDark),
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const Gap(AppSpacing.space8),
-                          ..._buildActionButtons(isDark),
-                        ],
-                      ),
 
-                      const Gap(AppSpacing.space8),
+                          const Gap(10),
 
-                      // Consistent 2-line description slot for aligned sibling cards
-                      SizedBox(
-                        height: 40,
-                        child: AppText(
-                          widget.project.description.isNotEmpty
-                              ? widget.project.description
-                              : 'A dedicated Flutter project focusing on clean architecture and reliable UX.',
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            fontSize: 13.5,
-                            height: 1.45,
-                          ),
-                          color: AppColors.inkMuted(isDark),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-
-                      const Gap(10),
-
-                      // Single-row compact tech stack chips
-                      SizedBox(
-                        height: 24,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: stackTags.length,
-                          separatorBuilder: (_, _) => const Gap(6),
-                          itemBuilder: (context, index) {
-                            return Container(
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
+                          // Single-row compact tech stack chips (no Scrollable/ListView overhead)
+                          SizedBox(
+                            height: 24,
+                            child: ClipRect(
+                              child: Row(
+                                children: [
+                                  for (int i = 0; i < stackTags.length; i++) ...[
+                                    if (i > 0) const Gap(6),
+                                    Flexible(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                        ),
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.panel(isDark),
+                                          borderRadius: BorderRadius.circular(
+                                            AppRadius.radius6,
+                                          ),
+                                          border: Border.all(
+                                            color: AppColors.hairline(isDark),
+                                          ),
+                                        ),
+                                        child: AppText(
+                                          stackTags[i],
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTextStyles.monoMeta(
+                                            fontSize: 11.0,
+                                            color: AppColors.inkMuted(isDark),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
-                              decoration: BoxDecoration(
-                                color: AppColors.panel(isDark),
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.radius6),
-                                border: Border.all(
-                                  color: AppColors.hairline(isDark),
+                            ),
+                          ),
+
+                          const Gap(10),
+                          Container(height: 1, color: AppColors.hairline(isDark)),
+                          const Gap(10),
+
+                          // Footer: Language + Case Study Trigger
+                          Row(
+                            children: [
+                              if (widget.project.language != null) ...[
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.brand(isDark),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const Gap(6),
+                                AppText(
+                                  widget.project.language!,
+                                  style: AppTextStyles.monoMeta(
+                                    fontSize: 12.0,
+                                    color: AppColors.inkMuted(isDark),
+                                  ),
+                                ),
+                              ],
+                              const Spacer(),
+                              AppText(
+                                'View details',
+                                style: AppTextStyles.labelSmall.copyWith(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                color: _isHovered
+                                    ? AppColors.brand(isDark)
+                                    : AppColors.inkSubtle(isDark),
+                              ),
+                              const Gap(4),
+                              StudioIconNudge(
+                                active: _isHovered,
+                                offset: const Offset(2.5, -2.5),
+                                child: Icon(
+                                  Icons.north_east_rounded,
+                                  size: 13.5,
+                                  color: _isHovered
+                                      ? AppColors.brand(isDark)
+                                      : AppColors.inkSubtle(isDark),
                                 ),
                               ),
-                              child: AppText(
-                                stackTags[index],
-                                style: AppTextStyles.monoMeta(
-                                  fontSize: 11.0,
-                                  color: AppColors.inkMuted(isDark),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-
-                      const Gap(10),
-                      Container(height: 1, color: AppColors.hairline(isDark)),
-                      const Gap(10),
-
-                      // Footer: Language + Case Study Trigger
-                      Row(
-                        children: [
-                          if (widget.project.language != null) ...[
-                            Container(
-                              width: 7,
-                              height: 7,
-                              decoration: BoxDecoration(
-                                color: AppColors.brand(isDark),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const Gap(6),
-                            AppText(
-                              widget.project.language!,
-                              style: AppTextStyles.monoMeta(
-                                fontSize: 12.0,
-                                color: AppColors.inkMuted(isDark),
-                              ),
-                            ),
-                          ],
-                          const Spacer(),
-                          AppText(
-                            'View details',
-                            style: AppTextStyles.labelSmall.copyWith(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            color: _isHovered
-                                ? AppColors.brand(isDark)
-                                : AppColors.inkSubtle(isDark),
-                          ),
-                          const Gap(4),
-                          Icon(
-                            Icons.north_east_rounded,
-                            size: 13.5,
-                            color: _isHovered
-                                ? AppColors.brand(isDark)
-                                : AppColors.inkSubtle(isDark),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -732,7 +778,7 @@ class _FloatingPillBadgeState extends State<_FloatingPillBadge> {
   Widget build(BuildContext context) {
     final isInteractive = widget.onTap != null;
     final badge = AnimatedContainer(
-      duration: const Duration(milliseconds: 140),
+      duration: StudioMotion.duration(context, const Duration(milliseconds: 140)),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: _isHovered && isInteractive
@@ -791,14 +837,17 @@ class _FloatingPillBadgeState extends State<_FloatingPillBadge> {
 
     if (!isInteractive) return badge;
 
-    final interactive = MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: badge,
+    final interactive = StudioPressScale(
+      pressedScale: 0.94,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _isHovered = true),
+        onExit: (_) => setState(() => _isHovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: badge,
+        ),
       ),
     );
 
@@ -836,38 +885,156 @@ class _ProjectActionButtonState extends State<_ProjectActionButton> {
     final accent = widget.hoverAccentColor ?? AppColors.brand(widget.isDark);
     return Tooltip(
       message: widget.tooltip,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _isHovered = true),
-        onExit: (_) => setState(() => _isHovered = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: _isHovered
-                  ? accent.withValues(alpha: widget.isDark ? 0.18 : 0.12)
-                  : AppColors.panel(widget.isDark),
-              borderRadius: BorderRadius.circular(AppRadius.radius8),
-              border: Border.all(
-                color: _isHovered
-                    ? accent.withValues(alpha: 0.55)
-                    : AppColors.hairline(widget.isDark),
+      child: StudioPressScale(
+        pressedScale: 0.92,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _isHovered = true),
+          onExit: (_) => setState(() => _isHovered = false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            child: AnimatedContainer(
+              duration: StudioMotion.duration(
+                context,
+                const Duration(milliseconds: 150),
               ),
-            ),
-            child: Center(
-              child: FaIcon(
-                widget.icon,
-                size: 14.0,
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
                 color: _isHovered
-                    ? accent
-                    : AppColors.inkMuted(widget.isDark),
+                    ? accent.withValues(alpha: widget.isDark ? 0.18 : 0.12)
+                    : AppColors.panel(widget.isDark),
+                borderRadius: BorderRadius.circular(AppRadius.radius8),
+                border: Border.all(
+                  color: _isHovered
+                      ? accent.withValues(alpha: 0.55)
+                      : AppColors.hairline(widget.isDark),
+                ),
+              ),
+              child: Center(
+                child: FaIcon(
+                  widget.icon,
+                  size: 14.0,
+                  color: _isHovered
+                      ? accent
+                      : AppColors.inkMuted(widget.isDark),
+                ),
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Geometry-matched skeleton card shown while GitHub projects load.
+class _ProjectCardSkeleton extends StatelessWidget {
+  final bool isDark;
+
+  const _ProjectCardSkeleton({required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    final radius6 = BorderRadius.circular(AppRadius.radius6);
+    final radius8 = BorderRadius.circular(AppRadius.radius8);
+
+    return AppCard(
+      backgroundColor: AppColors.card(isDark),
+      borderRadius: AppRadius.radius16,
+      border: Border.all(color: AppColors.hairline(isDark)),
+      boxShadow: const [],
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.radius16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: StudioShimmerBox(isDark: isDark),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StudioShimmerBox(
+                          isDark: isDark,
+                          height: 20,
+                          borderRadius: radius6,
+                        ),
+                      ),
+                      const Gap(AppSpacing.space16),
+                      StudioShimmerBox(
+                        isDark: isDark,
+                        width: 34,
+                        height: 34,
+                        borderRadius: radius8,
+                      ),
+                    ],
+                  ),
+                  const Gap(12),
+                  StudioShimmerBox(
+                    isDark: isDark,
+                    width: double.infinity,
+                    height: 14,
+                    borderRadius: radius6,
+                  ),
+                  const Gap(8),
+                  StudioShimmerBox(
+                    isDark: isDark,
+                    width: 210,
+                    height: 14,
+                    borderRadius: radius6,
+                  ),
+                  const Gap(14),
+                  Row(
+                    children: [
+                      StudioShimmerBox(
+                        isDark: isDark,
+                        width: 68,
+                        height: 24,
+                        borderRadius: radius6,
+                      ),
+                      const Gap(6),
+                      StudioShimmerBox(
+                        isDark: isDark,
+                        width: 82,
+                        height: 24,
+                        borderRadius: radius6,
+                      ),
+                    ],
+                  ),
+                  const Gap(12),
+                  Container(height: 1, color: AppColors.hairline(isDark)),
+                  const Gap(12),
+                  Row(
+                    children: [
+                      StudioShimmerBox(
+                        isDark: isDark,
+                        width: 56,
+                        height: 14,
+                        borderRadius: radius6,
+                      ),
+                      const Spacer(),
+                      StudioShimmerBox(
+                        isDark: isDark,
+                        width: 84,
+                        height: 14,
+                        borderRadius: radius6,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

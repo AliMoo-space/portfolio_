@@ -11,6 +11,7 @@ import '../sections/skills_section.dart';
 import '../widgets/navbar.dart';
 import '../widgets/studio_intro_loader.dart';
 import '../widgets/studio_layout.dart';
+import '../widgets/studio_motion.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -21,6 +22,8 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<double> _heroScrollOffsetNotifier = ValueNotifier(0.0);
+  final ValueNotifier<double> _scrollProgressNotifier = ValueNotifier(0.0);
   final GlobalKey _heroKey = GlobalKey();
   final GlobalKey _projectsKey = GlobalKey();
   final GlobalKey _aboutKey = GlobalKey();
@@ -29,7 +32,8 @@ class _HomePageState extends State<HomePage> {
 
   PortfolioSection _activeSection = PortfolioSection.hero;
   bool _isScrolled = false;
-  bool _introComplete = false;
+  bool _introReleased = StudioMotion.isInTest;
+  bool _introComplete = StudioMotion.isInTest;
   Timer? _scrollThrottleTimer;
 
   @override
@@ -41,7 +45,25 @@ class _HomePageState extends State<HomePage> {
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
 
-    final scrolled = _scrollController.offset > 12;
+    final position = _scrollController.position;
+    final offset = position.pixels;
+
+    // Clamp hero parallax range so scrolling lower sections fires ZERO hero rebuilds.
+    final clampedHero = offset.clamp(0.0, 600.0);
+    if ((clampedHero - _heroScrollOffsetNotifier.value).abs() >= 0.5) {
+      _heroScrollOffsetNotifier.value = clampedHero;
+    }
+
+    final maxScroll = position.maxScrollExtent;
+    final nextProgress =
+        maxScroll > 0 ? (offset / maxScroll).clamp(0.0, 1.0) : 0.0;
+    if ((nextProgress - _scrollProgressNotifier.value).abs() >= 0.002 ||
+        nextProgress == 0.0 ||
+        nextProgress == 1.0) {
+      _scrollProgressNotifier.value = nextProgress;
+    }
+
+    final scrolled = offset > 12;
     if (scrolled != _isScrolled) {
       setState(() => _isScrolled = scrolled);
     }
@@ -107,6 +129,8 @@ class _HomePageState extends State<HomePage> {
     _scrollThrottleTimer?.cancel();
     _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
+    _heroScrollOffsetNotifier.dispose();
+    _scrollProgressNotifier.dispose();
     super.dispose();
   }
 
@@ -118,76 +142,90 @@ class _HomePageState extends State<HomePage> {
     final navHeight =
         isMobile ? StudioLayout.mobileNavHeight : StudioLayout.desktopNavHeight;
 
-    return Scaffold(
-      backgroundColor: AppColors.canvas(isDark),
-      body: Stack(
-        children: [
-          Scrollbar(
-            controller: _scrollController,
-            interactive: true,
-            child: SingleChildScrollView(
+    return StudioScrollScope(
+      scrollOffset: _heroScrollOffsetNotifier,
+      scrollProgress: _scrollProgressNotifier,
+      child: Scaffold(
+        backgroundColor: AppColors.canvas(isDark),
+        body: Stack(
+          children: [
+            Scrollbar(
               controller: _scrollController,
-              child: Column(
-                children: [
-                  RepaintBoundary(
-                    child: HeroSection(
-                      key: _heroKey,
-                      topOffset: mediaPadding.top + navHeight,
-                      onCheckOutTap: () => _scrollTo(_projectsKey),
+              interactive: true,
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                child: Column(
+                  children: [
+                    RepaintBoundary(
+                      child: HeroSection(
+                        key: _heroKey,
+                        topOffset: mediaPadding.top + navHeight,
+                        introReleased: _introReleased,
+                        onCheckOutTap: () => _scrollTo(_projectsKey),
+                      ),
                     ),
-                  ),
-                  const StudioSectionDivider(),
-                  RepaintBoundary(
-                    child: ProjectsSection(key: _projectsKey),
-                  ),
-                  const StudioSectionDivider(),
-                  RepaintBoundary(
-                    child: AboutSection(key: _aboutKey),
-                  ),
-                  const StudioSectionDivider(),
-                  RepaintBoundary(
-                    child: SkillsSection(key: _skillsKey),
-                  ),
-                  const StudioSectionDivider(),
-                  RepaintBoundary(
-                    child: ContactSection(
-                      key: _contactKey,
-                      onBackToTop: () => _scrollTo(_heroKey),
+                    const StudioSectionDivider(),
+                    RepaintBoundary(
+                      child: ProjectsSection(key: _projectsKey),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: RepaintBoundary(
-              child: NavBar(
-                activeSection: _activeSection,
-                isScrolled: _isScrolled,
-                onHeroTap: () => _scrollTo(_heroKey),
-                onProjectsTap: () => _scrollTo(_projectsKey),
-                onAboutTap: () => _scrollTo(_aboutKey),
-                onSkillsTap: () => _scrollTo(_skillsKey),
-                onContactTap: () => _scrollTo(_contactKey),
-              ),
-            ),
-          ),
-          if (!_introComplete)
-            Positioned.fill(
-              child: RepaintBoundary(
-                child: StudioIntroOverlay(
-                  onFinished: () {
-                    if (mounted) {
-                      setState(() => _introComplete = true);
-                    }
-                  },
+                    const StudioSectionDivider(),
+                    RepaintBoundary(
+                      child: AboutSection(key: _aboutKey),
+                    ),
+                    const StudioSectionDivider(),
+                    RepaintBoundary(
+                      child: SkillsSection(key: _skillsKey),
+                    ),
+                    const StudioSectionDivider(),
+                    RepaintBoundary(
+                      child: ContactSection(
+                        key: _contactKey,
+                        onBackToTop: () => _scrollTo(_heroKey),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-        ],
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: RepaintBoundary(
+                child: NavBar(
+                  activeSection: _activeSection,
+                  isScrolled: _isScrolled,
+                  scrollProgress: _scrollProgressNotifier,
+                  onHeroTap: () => _scrollTo(_heroKey),
+                  onProjectsTap: () => _scrollTo(_projectsKey),
+                  onAboutTap: () => _scrollTo(_aboutKey),
+                  onSkillsTap: () => _scrollTo(_skillsKey),
+                  onContactTap: () => _scrollTo(_contactKey),
+                ),
+              ),
+            ),
+            if (!_introComplete)
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: StudioIntroOverlay(
+                    onExitStart: () {
+                      if (mounted && !_introReleased) {
+                        setState(() => _introReleased = true);
+                      }
+                    },
+                    onFinished: () {
+                      if (mounted) {
+                        setState(() {
+                          _introReleased = true;
+                          _introComplete = true;
+                        });
+                      }
+                    },
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

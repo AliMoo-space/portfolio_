@@ -71,11 +71,11 @@ final class AppColors {
   static const Color textDisabled = Color(0xFF9AA3B5);
   static const Color textInverse = Color(0xFFF3F5F8);
 
-  static const Color border = Color(0xFFDCE1EB);
-  static const Color divider = Color(0xFFE2E6EF);
-  static const Color outline = Color(0xFF727C91);
-  static const Color outlineVariant = Color(0xFFE2E6EF);
-  static const Color borderStrong = Color(0xFFC3CBD9);
+  static const Color border = Color(0xFFC5CDDB);
+  static const Color divider = Color(0xFFCBD2DF);
+  static const Color outline = Color(0xFF6B7589);
+  static const Color outlineVariant = Color(0xFFCBD2DF);
+  static const Color borderStrong = Color(0xFFA9B4C6);
 
   // ===========================================================================
   // Theme-Aware Studio Helpers

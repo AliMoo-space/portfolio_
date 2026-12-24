@@ -12,6 +12,7 @@ import '../../../../core/design_system/widgets/buttons/app_button.dart';
 import '../../../../core/design_system/widgets/layout/app_card.dart';
 import '../../../../core/design_system/widgets/text/app_text.dart';
 import '../widgets/studio_layout.dart';
+import '../widgets/studio_motion.dart';
 
 const String _contactEmail = 'ali5553754@gmail.com';
 
@@ -26,6 +27,7 @@ class ContactSection extends StatefulWidget {
 
 class _ContactSectionState extends State<ContactSection> {
   bool _emailCopied = false;
+  bool _backToTopHovered = false;
 
   Future<void> _launchURL(String url) async {
     final uri = Uri.parse(url);
@@ -66,51 +68,54 @@ class _ContactSectionState extends State<ContactSection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Main 2-Column Studio Contact Panel
-            AppCard(
-              backgroundColor: AppColors.card(isDark),
-              borderRadius: AppRadius.radius20,
-              border: Border.all(color: AppColors.hairline(isDark)),
-              boxShadow: isDark
-                  ? const []
-                  : [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-              padding: EdgeInsets.all(
-                isMobile ? AppSpacing.space20 : AppSpacing.space40,
-              ),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final bool isTwoColumn = constraints.maxWidth >= 780;
+            StudioScrollReveal(
+              offsetY: 16,
+              child: AppCard(
+                backgroundColor: AppColors.card(isDark),
+                borderRadius: AppRadius.radius20,
+                border: Border.all(color: AppColors.hairline(isDark)),
+                boxShadow: isDark
+                    ? const []
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                padding: EdgeInsets.all(
+                  isMobile ? AppSpacing.space20 : AppSpacing.space40,
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final bool isTwoColumn = constraints.maxWidth >= 780;
 
-                  final leftColumn = _buildLeftInvitation(isDark, isMobile);
-                  final rightColumn = _buildDirectory(isDark);
+                    final leftColumn = _buildLeftInvitation(isDark, isMobile);
+                    final rightColumn = _buildDirectory(isDark);
 
-                  if (isTwoColumn) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                    if (isTwoColumn) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(flex: 5, child: leftColumn),
+                          const Gap(AppSpacing.space48),
+                          Expanded(flex: 5, child: rightColumn),
+                        ],
+                      );
+                    }
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(flex: 5, child: leftColumn),
-                        const Gap(AppSpacing.space48),
-                        Expanded(flex: 5, child: rightColumn),
+                        leftColumn,
+                        const Gap(AppSpacing.space32),
+                        Container(height: 1, color: AppColors.hairline(isDark)),
+                        const Gap(AppSpacing.space24),
+                        rightColumn,
                       ],
                     );
-                  }
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      leftColumn,
-                      const Gap(AppSpacing.space32),
-                      Container(height: 1, color: AppColors.hairline(isDark)),
-                      const Gap(AppSpacing.space24),
-                      rightColumn,
-                    ],
-                  );
-                },
+                  },
+                ),
               ),
             ),
 
@@ -131,14 +136,7 @@ class _ContactSectionState extends State<ContactSection> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: AppColors.liveIndicator,
-                shape: BoxShape.circle,
-              ),
-            ),
+            const StudioLiveDot(color: AppColors.liveIndicator),
             const Gap(AppSpacing.space8),
             Flexible(
               child: AppText(
@@ -200,57 +198,78 @@ class _ContactSectionState extends State<ContactSection> {
           ],
         ),
         const Gap(AppSpacing.space16),
-        MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            onTap: _copyEmail,
-            child: AnimatedContainer(
-              duration: MediaQuery.of(context).disableAnimations
-                  ? Duration.zero
-                  : const Duration(milliseconds: 160),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: _emailCopied
-                    ? AppColors.liveIndicator.withValues(
-                        alpha: isDark ? 0.14 : 0.10,
-                      )
-                    : AppColors.panel(isDark),
-                borderRadius: BorderRadius.circular(AppRadius.radius8),
-                border: Border.all(
+        StudioPressScale(
+          pressedScale: 0.96,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: _copyEmail,
+              child: AnimatedContainer(
+                duration: StudioMotion.duration(context, StudioMotion.fast),
+                curve: StudioMotion.easeOut,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
                   color: _emailCopied
-                      ? AppColors.liveIndicator.withValues(alpha: 0.4)
-                      : AppColors.hairline(isDark),
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _emailCopied
-                        ? Icons.check_rounded
-                        : Icons.content_copy_rounded,
-                    size: 14,
+                      ? AppColors.liveIndicator.withValues(
+                          alpha: isDark ? 0.14 : 0.10,
+                        )
+                      : AppColors.panel(isDark),
+                  borderRadius: BorderRadius.circular(AppRadius.radius8),
+                  border: Border.all(
                     color: _emailCopied
-                        ? AppColors.liveIndicator
-                        : AppColors.inkMuted(isDark),
+                        ? AppColors.liveIndicator.withValues(alpha: 0.4)
+                        : AppColors.hairline(isDark),
                   ),
-                  const Gap(8),
-                  Flexible(
-                    child: AppText(
-                      _emailCopied
-                          ? 'Copied $_contactEmail'
-                          : 'Copy $_contactEmail',
-                      style: AppTextStyles.monoMeta(
-                        fontSize: 12.2,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedSwitcher(
+                      duration: StudioMotion.duration(context, StudioMotion.fast),
+                      switchInCurve: StudioMotion.easeOut,
+                      transitionBuilder: (child, animation) => ScaleTransition(
+                        scale: Tween<double>(begin: 0.72, end: 1.0)
+                            .animate(animation),
+                        child: FadeTransition(opacity: animation, child: child),
+                      ),
+                      child: Icon(
+                        _emailCopied
+                            ? Icons.check_rounded
+                            : Icons.content_copy_rounded,
+                        key: ValueKey<bool>(_emailCopied),
+                        size: 14,
                         color: _emailCopied
                             ? AppColors.liveIndicator
                             : AppColors.inkMuted(isDark),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                ],
+                    const Gap(8),
+                    Flexible(
+                      child: AnimatedSwitcher(
+                        duration: StudioMotion.duration(
+                          context,
+                          StudioMotion.fast,
+                        ),
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(opacity: animation, child: child),
+                        child: AppText(
+                          _emailCopied
+                              ? 'Copied $_contactEmail'
+                              : 'Copy $_contactEmail',
+                          key: ValueKey<bool>(_emailCopied),
+                          style: AppTextStyles.monoMeta(
+                            fontSize: 12.2,
+                            color: _emailCopied
+                                ? AppColors.liveIndicator
+                                : AppColors.inkMuted(isDark),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -338,28 +357,41 @@ class _ContactSectionState extends State<ContactSection> {
 
     final backToTop = widget.onBackToTop == null
         ? const SizedBox.shrink()
-        : MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: widget.onBackToTop,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AppText(
-                    'Back to top',
-                    style: AppTextStyles.labelMedium.copyWith(
-                      fontSize: 13.0,
-                      fontWeight: FontWeight.w500,
+        : StudioPressScale(
+            pressedScale: 0.96,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              onEnter: (_) => setState(() => _backToTopHovered = true),
+              onExit: (_) => setState(() => _backToTopHovered = false),
+              child: GestureDetector(
+                onTap: widget.onBackToTop,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppText(
+                      'Back to top',
+                      style: AppTextStyles.labelMedium.copyWith(
+                        fontSize: 13.0,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      color: _backToTopHovered
+                          ? AppColors.brand(isDark)
+                          : AppColors.inkMuted(isDark),
                     ),
-                    color: AppColors.inkMuted(isDark),
-                  ),
-                  const Gap(6),
-                  Icon(
-                    Icons.north_rounded,
-                    size: 14,
-                    color: AppColors.inkMuted(isDark),
-                  ),
-                ],
+                    const Gap(6),
+                    StudioIconNudge(
+                      active: _backToTopHovered,
+                      offset: const Offset(0, -2.5),
+                      child: Icon(
+                        Icons.north_rounded,
+                        size: 14,
+                        color: _backToTopHovered
+                            ? AppColors.brand(isDark)
+                            : AppColors.inkMuted(isDark),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -413,89 +445,103 @@ class _ContactTileState extends State<ContactTile> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final disableAnimations = MediaQuery.of(context).disableAnimations;
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: Material(
-        color: AppColors.transparent,
-        child: InkWell(
-          onTap: widget.onTap,
-          hoverColor: AppColors.transparent,
-          child: AnimatedContainer(
-            duration: disableAnimations
-                ? Duration.zero
-                : const Duration(milliseconds: 150),
-            color: _isHovered
-                ? AppColors.elevated(isDark)
-                : AppColors.transparent,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-            child: Row(
-              children: [
-                AnimatedContainer(
-                  duration: disableAnimations
-                      ? Duration.zero
-                      : const Duration(milliseconds: 150),
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: _isHovered
-                        ? AppColors.brandTint(isDark)
-                        : AppColors.card(isDark),
-                    borderRadius: BorderRadius.circular(AppRadius.radius8),
-                    border: Border.all(
-                      color: _isHovered
-                          ? AppColors.brandBorder(isDark)
-                          : AppColors.hairline(isDark),
+    return StudioPressScale(
+      pressedScale: 0.99,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _isHovered = true),
+        onExit: (_) => setState(() => _isHovered = false),
+        child: Material(
+          color: AppColors.transparent,
+          child: InkWell(
+            onTap: widget.onTap,
+            hoverColor: AppColors.transparent,
+            child: AnimatedContainer(
+              duration: StudioMotion.duration(
+                context,
+                const Duration(milliseconds: 150),
+              ),
+              color: _isHovered
+                  ? AppColors.elevated(isDark)
+                  : AppColors.transparent,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              child: Row(
+                children: [
+                  AnimatedScale(
+                    scale: (_isHovered && !disableAnimations) ? 1.06 : 1.0,
+                    duration: StudioMotion.duration(context, StudioMotion.fast),
+                    curve: StudioMotion.easeOut,
+                    child: AnimatedContainer(
+                      duration: StudioMotion.duration(
+                        context,
+                        const Duration(milliseconds: 150),
+                      ),
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: _isHovered
+                            ? AppColors.brandTint(isDark)
+                            : AppColors.card(isDark),
+                        borderRadius: BorderRadius.circular(AppRadius.radius8),
+                        border: Border.all(
+                          color: _isHovered
+                              ? AppColors.brandBorder(isDark)
+                              : AppColors.hairline(isDark),
+                        ),
+                      ),
+                      child: Center(
+                        child: FaIcon(
+                          widget.icon,
+                          size: 14.5,
+                          color: _isHovered
+                              ? AppColors.brand(isDark)
+                              : AppColors.inkMuted(isDark),
+                        ),
+                      ),
                     ),
                   ),
-                  child: Center(
-                    child: FaIcon(
-                      widget.icon,
-                      size: 14.5,
+                  const Gap(AppSpacing.space12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText(
+                          widget.label,
+                          style: AppTextStyles.labelSmall.copyWith(
+                            fontSize: 11.5,
+                          ),
+                          color: AppColors.inkSubtle(isDark),
+                        ),
+                        const Gap(2),
+                        AppText(
+                          widget.value,
+                          style: AppTextStyles.titleSmall.copyWith(
+                            fontSize: 14.2,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          color: _isHovered
+                              ? AppColors.brand(isDark)
+                              : AppColors.ink(isDark),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Gap(AppSpacing.space8),
+                  StudioIconNudge(
+                    active: _isHovered,
+                    offset: const Offset(2.0, -2.0),
+                    child: Icon(
+                      Icons.north_east_rounded,
+                      size: 15,
                       color: _isHovered
                           ? AppColors.brand(isDark)
-                          : AppColors.inkMuted(isDark),
+                          : AppColors.inkSubtle(isDark),
                     ),
                   ),
-                ),
-                const Gap(AppSpacing.space12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppText(
-                        widget.label,
-                        style: AppTextStyles.labelSmall.copyWith(
-                          fontSize: 11.5,
-                        ),
-                        color: AppColors.inkSubtle(isDark),
-                      ),
-                      const Gap(2),
-                      AppText(
-                        widget.value,
-                        style: AppTextStyles.titleSmall.copyWith(
-                          fontSize: 14.2,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        color: _isHovered
-                            ? AppColors.brand(isDark)
-                            : AppColors.ink(isDark),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                const Gap(AppSpacing.space8),
-                Icon(
-                  Icons.north_east_rounded,
-                  size: 15,
-                  color: _isHovered
-                      ? AppColors.brand(isDark)
-                      : AppColors.inkSubtle(isDark),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

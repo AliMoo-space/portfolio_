@@ -8,6 +8,7 @@ import '../../../../core/design_system/spacing/app_spacing.dart';
 import '../../../../core/design_system/typography/app_text_styles.dart';
 import '../../../../core/design_system/widgets/text/app_text.dart';
 import '../widgets/studio_layout.dart';
+import '../widgets/studio_motion.dart';
 
 class SkillCategory {
   final String title;
@@ -330,9 +331,8 @@ class _SkillCardState extends State<SkillCard> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: disableAnimations
-            ? Duration.zero
-            : const Duration(milliseconds: 160),
+        duration: StudioMotion.duration(context, StudioMotion.fast),
+        curve: StudioMotion.easeOut,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.space16,
           vertical: AppSpacing.space12,
@@ -367,36 +367,41 @@ class _SkillCardState extends State<SkillCard> {
         ),
         child: Row(
           children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: _isHovered
-                    ? AppColors.brandTint(isDark)
-                    : AppColors.panel(isDark),
-                borderRadius: BorderRadius.circular(AppRadius.radius8),
-                border: Border.all(
+            AnimatedScale(
+              scale: (_isHovered && !disableAnimations) ? 1.08 : 1.0,
+              duration: StudioMotion.duration(context, StudioMotion.fast),
+              curve: StudioMotion.easeOut,
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
                   color: _isHovered
-                      ? AppColors.brandBorder(isDark)
-                      : AppColors.hairline(isDark),
+                      ? AppColors.brandTint(isDark)
+                      : AppColors.panel(isDark),
+                  borderRadius: BorderRadius.circular(AppRadius.radius8),
+                  border: Border.all(
+                    color: _isHovered
+                        ? AppColors.brandBorder(isDark)
+                        : AppColors.hairline(isDark),
+                  ),
                 ),
-              ),
-              child: Center(
-                child: widget.isFa
-                    ? FaIcon(
-                        widget.icon,
-                        size: 16,
-                        color: _isHovered
-                            ? AppColors.brand(isDark)
-                            : AppColors.ink(isDark),
-                      )
-                    : Icon(
-                        widget.icon,
-                        size: 18,
-                        color: _isHovered
-                            ? AppColors.brand(isDark)
-                            : AppColors.ink(isDark),
-                      ),
+                child: Center(
+                  child: widget.isFa
+                      ? FaIcon(
+                          widget.icon,
+                          size: 16,
+                          color: _isHovered
+                              ? AppColors.brand(isDark)
+                              : AppColors.ink(isDark),
+                        )
+                      : Icon(
+                          widget.icon,
+                          size: 18,
+                          color: _isHovered
+                              ? AppColors.brand(isDark)
+                              : AppColors.ink(isDark),
+                        ),
+                ),
               ),
             ),
             const Gap(AppSpacing.space12),
@@ -443,14 +448,14 @@ class _CategoryCardState extends State<_CategoryCard> {
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
     final category = widget.category;
+    final disableAnimations = MediaQuery.of(context).disableAnimations;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: MediaQuery.of(context).disableAnimations
-            ? Duration.zero
-            : const Duration(milliseconds: 170),
+        duration: StudioMotion.duration(context, const Duration(milliseconds: 170)),
+        curve: StudioMotion.easeOut,
         constraints: BoxConstraints(minHeight: widget.minHeight ?? 0),
         decoration: BoxDecoration(
           color: AppColors.card(isDark),
@@ -486,24 +491,29 @@ class _CategoryCardState extends State<_CategoryCard> {
           children: [
               Row(
                 children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: _isHovered
-                          ? AppColors.brandTint(isDark)
-                          : AppColors.panel(isDark),
-                      borderRadius: BorderRadius.circular(AppRadius.radius8),
-                      border: Border.all(
+                  AnimatedScale(
+                    scale: (_isHovered && !disableAnimations) ? 1.08 : 1.0,
+                    duration: StudioMotion.duration(context, StudioMotion.fast),
+                    curve: StudioMotion.easeOut,
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
                         color: _isHovered
-                            ? AppColors.brandBorder(isDark)
-                            : AppColors.hairline(isDark),
+                            ? AppColors.brandTint(isDark)
+                            : AppColors.panel(isDark),
+                        borderRadius: BorderRadius.circular(AppRadius.radius8),
+                        border: Border.all(
+                          color: _isHovered
+                              ? AppColors.brandBorder(isDark)
+                              : AppColors.hairline(isDark),
+                        ),
                       ),
-                    ),
-                    child: Icon(
-                      category.icon,
-                      size: 17,
-                      color: AppColors.brand(isDark),
+                      child: Icon(
+                        category.icon,
+                        size: 17,
+                        color: AppColors.brand(isDark),
+                      ),
                     ),
                   ),
                   const Gap(AppSpacing.space12),

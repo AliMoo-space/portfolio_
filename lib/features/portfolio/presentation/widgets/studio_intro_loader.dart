@@ -9,6 +9,7 @@ import '../../../../core/design_system/spacing/app_radius.dart';
 import '../../../../core/design_system/spacing/app_spacing.dart';
 import '../../../../core/design_system/typography/app_text_styles.dart';
 import '../../../../core/design_system/widgets/text/app_text.dart';
+import 'studio_layout.dart';
 
 bool get _isInTest =>
     WidgetsBinding.instance.runtimeType.toString().contains('Test');
@@ -18,11 +19,13 @@ bool get _isInTest =>
 /// Sits over the initial portfolio content while assets & initial API requests
 /// warm up in the background, then smoothly reveals the hero and unmounts itself.
 class StudioIntroOverlay extends StatefulWidget {
+  final VoidCallback? onExitStart;
   final VoidCallback? onFinished;
   final bool forceShowInTests;
 
   const StudioIntroOverlay({
     super.key,
+    this.onExitStart,
     this.onFinished,
     this.forceShowInTests = false,
   });
@@ -35,6 +38,7 @@ class _StudioIntroOverlayState extends State<StudioIntroOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   bool _dismissed = false;
+  bool _exitSignaled = false;
   bool _precached = false;
 
   @override
@@ -44,10 +48,10 @@ class _StudioIntroOverlayState extends State<StudioIntroOverlay>
     final skipForTest = _isInTest && !widget.forceShowInTests;
     _dismissed = skipForTest;
 
-    // Smooth, unhurried architectural intro (~2.1s native, ~1.55s web handoff).
+    // Snappy handoff on Web since the HTML preloader already covered boot time.
     final totalDuration = kIsWeb
-        ? const Duration(milliseconds: 1550)
-        : const Duration(milliseconds: 2100);
+        ? const Duration(milliseconds: 780)
+        : const Duration(milliseconds: 1450);
 
     _controller = AnimationController(
       vsync: this,
@@ -55,13 +59,32 @@ class _StudioIntroOverlayState extends State<StudioIntroOverlay>
     );
 
     if (!skipForTest) {
+      _controller.addListener(_handleTick);
       _controller.addStatusListener((status) {
         if (status == AnimationStatus.completed && mounted) {
+          if (!_exitSignaled) {
+            _exitSignaled = true;
+            widget.onExitStart?.call();
+          }
           setState(() => _dismissed = true);
           widget.onFinished?.call();
         }
       });
       _controller.forward();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_exitSignaled) {
+          _exitSignaled = true;
+          widget.onExitStart?.call();
+        }
+      });
+    }
+  }
+
+  void _handleTick() {
+    if (!_exitSignaled && _controller.value >= 0.78) {
+      _exitSignaled = true;
+      widget.onExitStart?.call();
     }
   }
 
@@ -71,12 +94,15 @@ class _StudioIntroOverlayState extends State<StudioIntroOverlay>
 
     if (!_precached && !_isInTest) {
       _precached = true;
+      final viewportWidth = MediaQuery.sizeOf(context).width;
+      final portraitWidth = StudioLayout.portraitCacheWidth(viewportWidth);
+      final coverWidth = StudioLayout.coverCacheWidth(viewportWidth);
       // Prioritize the hero portrait first, then warm up lightweight WebP
-      // project covers so they never compete with above-the-fold bandwidth.
+      // project covers using exact matching ResizeImage keys for 100% cache hit.
       precacheImage(
         ResizeImage(
           const AssetImage('assets/portrait_formal.webp'),
-          width: 880,
+          width: portraitWidth,
         ),
         context,
       ).whenComplete(() {
@@ -89,7 +115,7 @@ class _StudioIntroOverlayState extends State<StudioIntroOverlay>
         ];
         for (final asset in secondaryCovers) {
           precacheImage(
-            ResizeImage(AssetImage(asset), width: 960),
+            ResizeImage(AssetImage(asset), width: coverWidth),
             context,
           );
         }
@@ -100,6 +126,10 @@ class _StudioIntroOverlayState extends State<StudioIntroOverlay>
       _controller.stop();
       _dismissed = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_exitSignaled) {
+          _exitSignaled = true;
+          widget.onExitStart?.call();
+        }
         widget.onFinished?.call();
       });
     }
@@ -107,6 +137,7 @@ class _StudioIntroOverlayState extends State<StudioIntroOverlay>
 
   @override
   void dispose() {
+    _controller.removeListener(_handleTick);
     _controller.dispose();
     super.dispose();
   }

@@ -19,6 +19,12 @@ final class AppTextStyles {
   static const String bodyFontFamily = 'Plus Jakarta Sans';
   static const String monoFontFamily = 'JetBrains Mono';
 
+  // Cached base TextStyles per weight so rebuilds skip repeated GoogleFonts
+  // manifest lookups and allocations.
+  static final Map<FontWeight, TextStyle> _displayCache = {};
+  static final Map<FontWeight, TextStyle> _bodyCache = {};
+  static final Map<FontWeight, TextStyle> _monoCache = {};
+
   static TextStyle _display({
     required double fontSize,
     FontWeight fontWeight = FontWeight.w700,
@@ -26,15 +32,26 @@ final class AppTextStyles {
     double? letterSpacing,
     Color? color,
   }) {
-    final base = TextStyle(
+    if (_isRunningInTest) {
+      return TextStyle(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        height: height,
+        letterSpacing: letterSpacing,
+        color: color ?? AppColors.textPrimary,
+      );
+    }
+    final cached = _displayCache.putIfAbsent(
+      fontWeight,
+      () => GoogleFonts.bricolageGrotesque(fontWeight: fontWeight),
+    );
+    return cached.copyWith(
       fontSize: fontSize,
       fontWeight: fontWeight,
       height: height,
       letterSpacing: letterSpacing,
       color: color ?? AppColors.textPrimary,
     );
-    if (_isRunningInTest) return base;
-    return GoogleFonts.bricolageGrotesque(textStyle: base);
   }
 
   static TextStyle _body({
@@ -44,15 +61,26 @@ final class AppTextStyles {
     double? letterSpacing,
     Color? color,
   }) {
-    final base = TextStyle(
+    if (_isRunningInTest) {
+      return TextStyle(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        height: height,
+        letterSpacing: letterSpacing,
+        color: color ?? AppColors.textPrimary,
+      );
+    }
+    final cached = _bodyCache.putIfAbsent(
+      fontWeight,
+      () => GoogleFonts.plusJakartaSans(fontWeight: fontWeight),
+    );
+    return cached.copyWith(
       fontSize: fontSize,
       fontWeight: fontWeight,
       height: height,
       letterSpacing: letterSpacing,
       color: color ?? AppColors.textPrimary,
     );
-    if (_isRunningInTest) return base;
-    return GoogleFonts.plusJakartaSans(textStyle: base);
   }
 
   static TextStyle _mono({
@@ -62,15 +90,26 @@ final class AppTextStyles {
     double? letterSpacing,
     Color? color,
   }) {
-    final base = TextStyle(
+    if (_isRunningInTest) {
+      return TextStyle(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        height: height,
+        letterSpacing: letterSpacing,
+        color: color ?? AppColors.textSecondary,
+      );
+    }
+    final cached = _monoCache.putIfAbsent(
+      fontWeight,
+      () => GoogleFonts.jetBrainsMono(fontWeight: fontWeight),
+    );
+    return cached.copyWith(
       fontSize: fontSize,
       fontWeight: fontWeight,
       height: height,
       letterSpacing: letterSpacing,
       color: color ?? AppColors.textSecondary,
     );
-    if (_isRunningInTest) return base;
-    return GoogleFonts.jetBrainsMono(textStyle: base);
   }
 
   // ============================================================

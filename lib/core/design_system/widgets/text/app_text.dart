@@ -49,16 +49,22 @@ class AppText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = (style ?? AppTextStyles.bodyMedium).copyWith(
-      color:
-          color ??
-          (style ?? AppTextStyles.bodyMedium).color ??
-          AppColors.textPrimary,
-      fontWeight: fontWeight,
-      fontSize: fontSize,
-      height: height,
-      letterSpacing: letterSpacing,
-    );
+    final baseStyle = style ?? AppTextStyles.bodyMedium;
+    final hasOverrides = color != null ||
+        fontWeight != null ||
+        fontSize != null ||
+        height != null ||
+        letterSpacing != null ||
+        baseStyle.color == null;
+    final textStyle = hasOverrides
+        ? baseStyle.copyWith(
+            color: color ?? baseStyle.color ?? AppColors.textPrimary,
+            fontWeight: fontWeight,
+            fontSize: fontSize,
+            height: height,
+            letterSpacing: letterSpacing,
+          )
+        : baseStyle;
     return Text(
       data,
       textAlign: textAlign,

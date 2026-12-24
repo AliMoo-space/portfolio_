@@ -7,6 +7,7 @@ import '../../../../core/design_system/spacing/app_spacing.dart';
 import '../../../../core/design_system/typography/app_text_styles.dart';
 import '../../../../core/design_system/widgets/text/app_text.dart';
 import '../widgets/studio_layout.dart';
+import '../widgets/studio_motion.dart';
 
 class _EngineeringPillar {
   final IconData icon;
@@ -185,52 +186,59 @@ class AboutSection extends StatelessWidget {
             Gap(isMobile ? AppSpacing.space24 : AppSpacing.space40),
 
             // Top Bento Split: Bio + Pillars (left) | Credentials Dossier (right)
-            LayoutBuilder(
-              builder: (context, constraints) {
-                if (constraints.maxWidth >= 900) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            StudioScrollReveal(
+              offsetY: 16,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth >= 900) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 7,
+                          child: _BioAndPillarsCard(
+                            isDark: isDark,
+                            isMobile: false,
+                            twoColumnPillars: true,
+                            minHeight: 492,
+                          ),
+                        ),
+                        const Gap(AppSpacing.space24),
+                        Expanded(
+                          flex: 5,
+                          child: _CredentialsCard(
+                            isDark: isDark,
+                            isMobile: false,
+                            minHeight: 492,
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+
+                  return Column(
                     children: [
-                      Expanded(
-                        flex: 7,
-                        child: _BioAndPillarsCard(
-                          isDark: isDark,
-                          isMobile: false,
-                          twoColumnPillars: true,
-                          minHeight: 492,
-                        ),
+                      _BioAndPillarsCard(
+                        isDark: isDark,
+                        isMobile: isMobile,
+                        twoColumnPillars: constraints.maxWidth >= 540,
                       ),
-                      const Gap(AppSpacing.space24),
-                      Expanded(
-                        flex: 5,
-                        child: _CredentialsCard(
-                          isDark: isDark,
-                          isMobile: false,
-                          minHeight: 492,
-                        ),
-                      ),
+                      const Gap(AppSpacing.space20),
+                      _CredentialsCard(isDark: isDark, isMobile: isMobile),
                     ],
                   );
-                }
-
-                return Column(
-                  children: [
-                    _BioAndPillarsCard(
-                      isDark: isDark,
-                      isMobile: isMobile,
-                      twoColumnPillars: constraints.maxWidth >= 540,
-                    ),
-                    const Gap(AppSpacing.space20),
-                    _CredentialsCard(isDark: isDark, isMobile: isMobile),
-                  ],
-                );
-              },
+                },
+              ),
             ),
 
             Gap(isMobile ? AppSpacing.space24 : AppSpacing.space32),
 
             // Work Experience Editorial Cards
-            _ExperienceSection(isDark: isDark, isMobile: isMobile),
+            StudioScrollReveal(
+              offsetY: 16,
+              delay: const Duration(milliseconds: 60),
+              child: _ExperienceSection(isDark: isDark, isMobile: isMobile),
+            ),
           ],
         ),
       ),
@@ -365,14 +373,14 @@ class _PillarTileState extends State<_PillarTile> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
+    final disableAnimations = MediaQuery.of(context).disableAnimations;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: MediaQuery.of(context).disableAnimations
-            ? Duration.zero
-            : const Duration(milliseconds: 160),
+        duration: StudioMotion.duration(context, StudioMotion.fast),
+        curve: StudioMotion.easeOut,
         constraints: BoxConstraints(
           minHeight: widget.fixedHeight ? 128 : 0,
         ),
@@ -391,24 +399,29 @@ class _PillarTileState extends State<_PillarTile> {
           children: [
             Row(
               children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: _isHovered
-                        ? AppColors.brandTint(isDark)
-                        : AppColors.card(isDark),
-                    borderRadius: BorderRadius.circular(AppRadius.radius8),
-                    border: Border.all(
+                AnimatedScale(
+                  scale: (_isHovered && !disableAnimations) ? 1.08 : 1.0,
+                  duration: StudioMotion.duration(context, StudioMotion.fast),
+                  curve: StudioMotion.easeOut,
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
                       color: _isHovered
-                          ? AppColors.brandBorder(isDark)
-                          : AppColors.hairline(isDark),
+                          ? AppColors.brandTint(isDark)
+                          : AppColors.card(isDark),
+                      borderRadius: BorderRadius.circular(AppRadius.radius8),
+                      border: Border.all(
+                        color: _isHovered
+                            ? AppColors.brandBorder(isDark)
+                            : AppColors.hairline(isDark),
+                      ),
                     ),
-                  ),
-                  child: Icon(
-                    widget.pillar.icon,
-                    size: 17,
-                    color: AppColors.brand(isDark),
+                    child: Icon(
+                      widget.pillar.icon,
+                      size: 17,
+                      color: AppColors.brand(isDark),
+                    ),
                   ),
                 ),
                 const Gap(AppSpacing.space12),
@@ -740,9 +753,8 @@ class _ExperienceCardState extends State<_ExperienceCard> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: MediaQuery.of(context).disableAnimations
-            ? Duration.zero
-            : const Duration(milliseconds: 170),
+        duration: StudioMotion.duration(context, const Duration(milliseconds: 170)),
+        curve: StudioMotion.easeOut,
         decoration: _studioCardDecoration(
           isDark: isDark,
           isHovered: _isHovered,
