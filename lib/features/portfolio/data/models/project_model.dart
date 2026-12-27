@@ -1,21 +1,25 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 
+/// Structured gallery screenshot entry eliminating fragile filename parsing.
+@immutable
+class ProjectScreenshot extends Equatable {
+  const ProjectScreenshot({
+    required this.assetPath,
+    required this.label,
+    this.isCover = false,
+  });
+
+  final String assetPath;
+  final String label;
+  final bool isCover;
+
+  @override
+  List<Object?> get props => [assetPath, label, isCover];
+}
+
+@immutable
 class ProjectModel extends Equatable {
-  final String name;
-  final String description;
-  final String? language;
-  final String htmlUrl;
-  final bool fork;
-  final String? playStoreUrl;
-  final String? appStoreUrl;
-  final String? imageAsset;
-  final String? imageUrl;
-  final String? category;
-  final String? displayTitle;
-  final List<String> highlights;
-  final List<String> techStack;
-  final List<String> galleryAssets;
-
   const ProjectModel({
     required this.name,
     required this.description,
@@ -30,10 +34,15 @@ class ProjectModel extends Equatable {
     this.displayTitle,
     this.highlights = const [],
     this.techStack = const [],
-    this.galleryAssets = const [],
+    this.gallery = const [],
   });
 
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
+    final rawGallery = (json['gallery_assets'] as List<dynamic>?)
+            ?.whereType<String>()
+            .toList() ??
+        const <String>[];
+
     return ProjectModel(
       name: json['name'] as String? ?? 'Unknown Project',
       description: json['description'] as String? ?? '',
@@ -54,12 +63,40 @@ class ProjectModel extends Equatable {
               ?.whereType<String>()
               .toList() ??
           const [],
-      galleryAssets: (json['gallery_assets'] as List<dynamic>?)
-              ?.whereType<String>()
-              .toList() ??
-          const [],
+      gallery: [
+        for (int i = 0; i < rawGallery.length; i++)
+          ProjectScreenshot(
+            assetPath: rawGallery[i],
+            label: i == 0 ? 'Overview' : 'Screen ${i + 1}',
+            isCover: i == 0,
+          ),
+      ],
     );
   }
+
+  final String name;
+  final String description;
+  final String? language;
+  final String htmlUrl;
+  final bool fork;
+  final String? playStoreUrl;
+  final String? appStoreUrl;
+  final String? imageAsset;
+  final String? imageUrl;
+  final String? category;
+  final String? displayTitle;
+  final List<String> highlights;
+  final List<String> techStack;
+  final List<ProjectScreenshot> gallery;
+
+  String get title => displayTitle ?? name;
+
+  bool get hasStoreLinks => appStoreUrl != null || playStoreUrl != null;
+
+  bool get hasExternalLinks => hasStoreLinks || htmlUrl.isNotEmpty;
+
+  List<String> get galleryAssets =>
+      gallery.map((item) => item.assetPath).toList(growable: false);
 
   ProjectModel copyWith({
     String? name,
@@ -75,7 +112,7 @@ class ProjectModel extends Equatable {
     String? displayTitle,
     List<String>? highlights,
     List<String>? techStack,
-    List<String>? galleryAssets,
+    List<ProjectScreenshot>? gallery,
   }) {
     return ProjectModel(
       name: name ?? this.name,
@@ -91,11 +128,11 @@ class ProjectModel extends Equatable {
       displayTitle: displayTitle ?? this.displayTitle,
       highlights: highlights ?? this.highlights,
       techStack: techStack ?? this.techStack,
-      galleryAssets: galleryAssets ?? this.galleryAssets,
+      gallery: gallery ?? this.gallery,
     );
   }
 
-  /// Human-readable category derived either from curated metadata or repo name.
+  /// Human-readable category derived from curated metadata or repo naming.
   String get resolvedCategory {
     if (category != null && category!.isNotEmpty) return category!;
     final lower = name.toLowerCase();
@@ -107,11 +144,10 @@ class ProjectModel extends Equatable {
     if (lower.contains('islam') || lower.contains('discover')) {
       return 'Islamic Learning App';
     }
-    if (lower.contains('trendora')) return 'E-Commerce App';
-    if (lower.contains('cosmetics')) return 'Store & Delivery';
     if (lower.contains('rental')) return 'Sharing Platform';
-    if (lower.contains('tranqulity')) return 'Mindfulness App';
-    if (lower.contains('tharad')) return 'Mobile Application';
+    if (lower.contains('store') || lower.contains('shop')) {
+      return 'E-Commerce App';
+    }
     return 'Flutter Application';
   }
 
@@ -140,6 +176,6 @@ class ProjectModel extends Equatable {
         displayTitle,
         highlights,
         techStack,
-        galleryAssets,
+        gallery,
       ];
 }

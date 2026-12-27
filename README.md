@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="assets/profile.jpg" width="150" height="150" style="border-radius: 50%;">
-  <h1>Ali Mohamed - Flutter Developer Portfolio</h1>
-  <p>A professional, highly modular, and fully responsive portfolio application built with Flutter.</p>
+  <img src="assets/portrait_formal.webp" width="150" height="150" style="border-radius: 50%; object-fit: cover;">
+  <h1>Ali Mohamed — Flutter & Mobile Product Engineer</h1>
+  <p>A modular, high-performance, responsive developer portfolio built with Flutter, Clean Architecture principles, BLoC/Cubit, and a custom dual-theme Studio Design System.</p>
 
   <div>
     <a href="https://www.linkedin.com/in/ali-flutter-dev"><img src="https://img.shields.io/badge/LinkedIn-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
@@ -13,90 +13,71 @@
 
 ---
 
-## 🚀 Overview
+## Overview
 
-Hi, I'm **Ali Mohamed**, a passionate Flutter Developer. 
-I am actively seeking new opportunities where I can contribute, grow, and deliver high-quality results. I am available for both remote and on-site positions and committed to continuous improvement.
+Personal portfolio application engineered to showcase shipped mobile products (Google Play & App Store), technical architecture skills, and engineering background across Web, Android, iOS, and Desktop.
 
-This repository contains my personal portfolio website, engineered to showcase my skills, projects, and professional background. It serves not just as a resume, but as a testament to my coding standards, utilizing a clean and scalable **Lightweight Feature-Based Architecture**, proper state management with **Cubit**, and robust API handling via **Dio**.
+## Key Features
 
-## ✨ Key Features
+- **Custom Dual-Theme Studio Design System**: Smoothly animated Dark ("Anodized Graphite") and Light ("Matte Ceramic") themes powered by `ThemeExtension<StudioColors>` and synchronous `SharedPreferences` hydration.
+- **Resilient Offline-First Projects Showcase**: Fetches public GitHub repositories via `Dio` enriched with curated showcase metadata, with automatic local fallback if the GitHub API is unreachable or rate-limited.
+- **Interactive Case-Study Modal & Gallery**: Structured multi-screen previews, pinch-to-zoom image inspector, engineering highlights, and direct App Store / Google Play / GitHub links.
+- **Responsive Across All Breakpoints**: Fluid full-bleed layout verified from `320px` compact mobile to `1920px` desktop using custom `StudioLayout` and `StudioResponsiveGrid`.
+- **Hardware-Style Motion & Reduced-Motion Support**: Custom GPU-composited `StudioMotion` primitives (`StudioEntrance`, `StudioScrollReveal`, `StudioCursorSheen`, `StudioPressScale`) honoring system `disableAnimations`.
 
-- **Fully Responsive UI**: Adapts flawlessly to Mobile, Tablet, and Desktop environments using structural constraints.
-- **Dynamic Projects Fetching**: Integrates with the GitHub API to fetch and display the latest repositories directly on the site.
-- **Dark & Light Mode**: Clean theme toggling mechanism mapped directly into the UI state.
-- **Beautiful Animations**: Smooth entrance, hover effects, typewriting text, and crisp typography using `flutter_animate` and `animated_text_kit`.
-- **Form Validation**: Fully operational contact form with validation logic prior to submission.
-- **Modern Developer Aesthetic**: Tailored and polished look, designed to feel extremely premium.
+## Tech Stack
 
-## 🏗 Architecture & Design Patterns
-
-I chose a **Lightweight Feature-Based Architecture** tailored for maximum maintainability while keeping the boilerplate minimal. 
-The app categorizes concerns neatly (Core, Presentation, Data) allowing the codebase to be easily digestible for recruiters and other developers.
-
-- **`core/`**: Houses app-wide resources, including network clients (`DioClient`), theme tokens (`AppTheme`), and dependency injection setups (`get_it`).
-- **`features/portfolio/`**: Encapsulates the entire domain of the portfolio:
-  - **`data/`**: Models and Repositories handling the GitHub API data.
-  - **`presentation/`**: Organized UI split into `screens` (HomePage), `sections` (Hero, About, Skills, Projects, Contact), reusable `widgets` (NavBar), and Business Logic Components (`cubit`).
-
-## 🧠 State Management: Cubit (`flutter_bloc`)
-
-State management is handled via **Cubit**.
-By strictly separating business logic from UI, screens remain cleanly focused on rendering. Cubit maps deterministic state transitions accurately (e.g., `ProjectsLoading` -> `ProjectsLoaded`), guaranteeing a scalable and robust testing path.
-
-## 🛠 Tech Stack
-
-- **Framework**: Flutter 3.x
-- **State Management**: `flutter_bloc`
-- **Network Client**: `dio`
+- **Framework**: Flutter 3.x (Dart 3)
+- **State Management**: `flutter_bloc` (`ThemeCubit`, `ProjectsCubit` with Dart 3 `sealed` states)
+- **Networking**: `dio` behind `ApiConsumer` abstraction
 - **Dependency Injection**: `get_it`
-- **Animations**: `flutter_animate`, `animated_text_kit`
-- **Persisted Storage**: `shared_preferences` (theme preferences)
-- **Responsive Sizing**: `flutter_screenutil`
-- **Icons**: `font_awesome_flutter`, `cupertino_icons`
+- **Persistence**: `shared_preferences` via `LocalStorage`
+- **Typography & Icons**: `google_fonts` (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`), `font_awesome_flutter`, `gap`, `equatable`, `url_launcher`
 
-## 📁 Folder Structure
+## Folder Structure
 
-```
+```text
 lib/
+├── main.dart
 ├── core/
-│   ├── api/          # Dio network client and config
-│   ├── di/           # Service Locator (get_it) setup
-│   └── theme/        # AppTheme defining tokens and ThemeCubit
+│   ├── constants/          # AppAssets, AppConstants, StorageKeys
+│   ├── design_system/
+│   │   ├── colors/         # AppColors + StudioColors (ThemeExtension)
+│   │   ├── motion/         # Modular StudioMotion animations & scroll scope
+│   │   ├── spacing/        # AppSpacing & AppRadius tokens
+│   │   ├── theme/          # AppTheme & ThemeCubit
+│   │   ├── typography/     # AppTextStyles (cached GoogleFonts)
+│   │   └── widgets/        # AppCard, AppButton, StudioBadges, StudioResponsiveGrid, AppIcon...
+│   ├── di/                 # GetIt service_locator.dart
+│   ├── errors/             # AppException hierarchy
+│   ├── extensions/         # context.studio & context.isDark
+│   ├── network/            # ApiConsumer, DioConsumer, DioFactory, ApiEndpoints
+│   ├── storage/            # LocalStorage wrapper
+│   └── utils/              # AppEnvironment & openExternalUrl
 └── features/
     └── portfolio/
-        ├── data/     # ProjectModel and ProjectsRepository (GitHub API)
+        ├── data/
+        │   ├── catalog/    # PortfolioCatalog & CuratedProjectsCatalog
+        │   ├── models/     # Immutable models (ProjectModel, Profile, About, Skills)
+        │   └── repositories/
         └── presentation/
-            ├── cubit/     # Portfolio state handling
-            ├── screens/   # Main layouts
-            ├── sections/  # Logical pages (Hero, About, Skills, Projects, Contact)
-            └── widgets/   # Interactive elements (Navbar, Cards, Buttons)
+            ├── cubit/      # ProjectsCubit & sealed ProjectsState
+            ├── screens/    # HomePage & PortfolioScrollCoordinator
+            ├── sections/   # Modular hero/, projects/, about/, skills/, contact/
+            └── widgets/    # Modular intro/, modal/, navbar/
 ```
 
-## 🔧 Getting Started
+## Getting Started
 
-1. Ensure you have the [Flutter SDK](https://flutter.dev/docs/get-started/install) installed.
-2. Clone this repository:
-   ```bash
-   git clone https://github.com/AliMoo-space/portfolio.git
-   ```
-3. Navigate to the project directory:
-   ```bash
-   cd portfolio
-   ```
-4. Fetch the dependencies:
-   ```bash
-   flutter pub get
-   ```
-5. Run the project:
-   ```bash
-   flutter run
-   ```
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run -d chrome
+```
 
-## 📬 Contact Me
+## Contact
 
-Feel free to reach out if you're looking for a dedicated Flutter Developer or just want to connect!
-
+- **Email**: [ali5553754@gmail.com](mailto:ali5553754@gmail.com)
 - **WhatsApp**: [+20 155 171 3043](https://wa.me/201551713043)
-- **LinkedIn**: [Ali Mohamed](https://www.linkedin.com/in/ali-flutter-dev)
-- **Email/Contact**: Reachable through the portfolio's contact form.
+- **LinkedIn**: [ali-flutter-dev](https://www.linkedin.com/in/ali-flutter-dev)

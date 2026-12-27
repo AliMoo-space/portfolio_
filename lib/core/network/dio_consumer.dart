@@ -1,8 +1,6 @@
 import 'package:dio/dio.dart';
-
 import 'package:portfolio/core/errors/exception.dart';
-
-import 'api_consumer.dart';
+import 'package:portfolio/core/network/api_consumer.dart';
 
 class DioConsumer implements ApiConsumer {
   DioConsumer(this._dio);

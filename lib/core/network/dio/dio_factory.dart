@@ -1,44 +1,37 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:portfolio/core/network/dio/dio_interceptors.dart';
-import 'package:portfolio/core/network/logger/pretty_dio_logger.dart';
-import 'package:portfolio/core/storage/local_storage.dart';
+
+import 'package:portfolio/core/constants/app_constants.dart';
+import 'package:portfolio/core/utils/app_environment.dart';
 
 class DioFactory {
-  DioFactory({
-    required this.baseUrl,
-    this.getToken,
-    required this.localStorage,
-  });
+  const DioFactory({this.baseUrl = AppConstants.githubApiBaseUrl});
 
   final String baseUrl;
-  final Future<String?> Function()? getToken;
-  final LocalStorage localStorage;
 
   Dio create() {
     final dio = Dio(
       BaseOptions(
         baseUrl: baseUrl,
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
-        sendTimeout: const Duration(seconds: 30),
+        connectTimeout: AppConstants.networkTimeout,
+        receiveTimeout: AppConstants.networkTimeout,
+        sendTimeout: AppConstants.networkTimeout,
         headers: const {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
+          'Accept': 'application/vnd.github+json',
         },
       ),
     );
 
-    if (kDebugMode) {
-      dio.interceptors.add(createPrettyDioLogger());
+    if (kDebugMode && !AppEnvironment.isTest) {
+      dio.interceptors.add(
+        LogInterceptor(
+          requestHeader: false,
+          responseHeader: false,
+          responseBody: false,
+          logPrint: (object) => debugPrint(object.toString()),
+        ),
+      );
     }
-    dio.interceptors.add(
-      DioInterceptors(
-        getToken: getToken,
-        localStorage: localStorage,
-        baseUrl: baseUrl,
-      ),
-    );
 
     return dio;
   }

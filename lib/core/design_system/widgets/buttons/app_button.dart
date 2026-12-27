@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+
 import 'package:portfolio/core/design_system/colors/app_colors.dart';
+import 'package:portfolio/core/design_system/colors/studio_theme_colors.dart';
 import 'package:portfolio/core/design_system/spacing/app_radius.dart';
 import 'package:portfolio/core/design_system/spacing/app_spacing.dart';
 import 'package:portfolio/core/design_system/typography/app_text_styles.dart';
+import 'package:portfolio/core/design_system/widgets/feedback/app_loader.dart';
 import 'package:portfolio/core/design_system/widgets/text/app_text.dart';
+import 'package:portfolio/core/extensions/theme_context_extension.dart';
 
 enum AppButtonVariant { primary, secondary, outlined, text, danger }
 
@@ -42,10 +46,10 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final style = _style(isDark);
+    final studio = context.studio;
+    final style = _style(studio);
     final resolvedForeground =
-        foregroundColor ?? style.foregroundColor?.resolve({}) ?? AppColors.ink(isDark);
+        foregroundColor ?? style.foregroundColor?.resolve({}) ?? studio.ink;
 
     return SizedBox(
       width: width ?? double.infinity,
@@ -54,14 +58,7 @@ class AppButton extends StatelessWidget {
         style: style,
         onPressed: enabled && !isLoading ? onPressed : null,
         child: isLoading
-            ? SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: resolvedForeground,
-                ),
-              )
+            ? AppLoader.small(color: resolvedForeground)
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
@@ -91,16 +88,16 @@ class AppButton extends StatelessWidget {
     );
   }
 
-  ButtonStyle _style(bool isDark) {
+  ButtonStyle _style(StudioColors studio) {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(borderRadius),
     );
 
     switch (variant) {
       case AppButtonVariant.primary:
-        final bg = backgroundColor ?? AppColors.brand(isDark);
+        final bg = backgroundColor ?? studio.brand;
         final fg = foregroundColor ??
-            (backgroundColor != null ? Colors.white : AppColors.onBrand(isDark));
+            (backgroundColor != null ? AppColors.white : studio.onBrand);
         return ElevatedButton.styleFrom(
           backgroundColor: bg,
           foregroundColor: fg,
@@ -111,8 +108,8 @@ class AppButton extends StatelessWidget {
 
       case AppButtonVariant.secondary:
         return ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? AppColors.elevated(isDark),
-          foregroundColor: foregroundColor ?? AppColors.ink(isDark),
+          backgroundColor: backgroundColor ?? studio.elevated,
+          foregroundColor: foregroundColor ?? studio.ink,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space20),
           shape: shape,
@@ -121,18 +118,18 @@ class AppButton extends StatelessWidget {
       case AppButtonVariant.outlined:
         return ElevatedButton.styleFrom(
           backgroundColor: backgroundColor ?? AppColors.transparent,
-          foregroundColor: foregroundColor ?? AppColors.ink(isDark),
+          foregroundColor: foregroundColor ?? studio.ink,
           elevation: 0,
           shadowColor: AppColors.transparent,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space20),
-          side: BorderSide(color: AppColors.hairlineStrong(isDark)),
+          side: BorderSide(color: studio.hairlineStrong),
           shape: shape,
         );
 
       case AppButtonVariant.text:
         return ElevatedButton.styleFrom(
           backgroundColor: AppColors.transparent,
-          foregroundColor: foregroundColor ?? AppColors.brand(isDark),
+          foregroundColor: foregroundColor ?? studio.brand,
           elevation: 0,
           shadowColor: AppColors.transparent,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space12),
@@ -142,7 +139,7 @@ class AppButton extends StatelessWidget {
       case AppButtonVariant.danger:
         return ElevatedButton.styleFrom(
           backgroundColor: backgroundColor ?? AppColors.error,
-          foregroundColor: foregroundColor ?? Colors.white,
+          foregroundColor: foregroundColor ?? AppColors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space20),
           shape: shape,

@@ -1,19 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../colors/app_colors.dart';
-
-bool get _isRunningInTest =>
-    WidgetsBinding.instance.runtimeType.toString().contains('Test');
+import 'package:portfolio/core/design_system/colors/app_colors.dart';
+import 'package:portfolio/core/utils/app_environment.dart';
 
 @immutable
 final class AppTextStyles {
   const AppTextStyles._();
-
-  // ============================================================
-  // Font Families
-  // ============================================================
 
   static const String headingFontFamily = 'Bricolage Grotesque';
   static const String bodyFontFamily = 'Plus Jakarta Sans';
@@ -32,7 +25,7 @@ final class AppTextStyles {
     double? letterSpacing,
     Color? color,
   }) {
-    if (_isRunningInTest) {
+    if (AppEnvironment.isTest) {
       return TextStyle(
         fontSize: fontSize,
         fontWeight: fontWeight,
@@ -61,7 +54,7 @@ final class AppTextStyles {
     double? letterSpacing,
     Color? color,
   }) {
-    if (_isRunningInTest) {
+    if (AppEnvironment.isTest) {
       return TextStyle(
         fontSize: fontSize,
         fontWeight: fontWeight,
@@ -90,7 +83,7 @@ final class AppTextStyles {
     double? letterSpacing,
     Color? color,
   }) {
-    if (_isRunningInTest) {
+    if (AppEnvironment.isTest) {
       return TextStyle(
         fontSize: fontSize,
         fontWeight: fontWeight,
@@ -112,125 +105,113 @@ final class AppTextStyles {
     );
   }
 
-  // ============================================================
-  // Display
-  // ============================================================
+  // ===========================================================================
+  // Material TextTheme Scale
+  // ===========================================================================
 
   static TextStyle get displayLarge => _display(
-        fontSize: 44.sp,
+        fontSize: 44,
         fontWeight: FontWeight.w700,
         height: 1.1,
         letterSpacing: -1.2,
       );
 
   static TextStyle get displayMedium => _display(
-        fontSize: 34.sp,
+        fontSize: 34,
         fontWeight: FontWeight.w700,
         height: 1.15,
         letterSpacing: -0.9,
       );
 
   static TextStyle get displaySmall => _display(
-        fontSize: 28.sp,
+        fontSize: 28,
         fontWeight: FontWeight.w700,
         height: 1.2,
         letterSpacing: -0.6,
       );
 
-  // ============================================================
-  // Headline
-  // ============================================================
-
   static TextStyle get headlineLarge => _display(
-        fontSize: 28.sp,
+        fontSize: 28,
         fontWeight: FontWeight.w700,
         height: 1.22,
         letterSpacing: -0.6,
       );
 
   static TextStyle get headlineMedium => _display(
-        fontSize: 24.sp,
+        fontSize: 24,
         fontWeight: FontWeight.w700,
         height: 1.25,
         letterSpacing: -0.5,
       );
 
   static TextStyle get headlineSmall => _display(
-        fontSize: 20.sp,
+        fontSize: 20,
         fontWeight: FontWeight.w600,
         height: 1.3,
         letterSpacing: -0.3,
       );
 
-  // ============================================================
-  // Title
-  // ============================================================
-
   static TextStyle get titleLarge => _display(
-        fontSize: 20.sp,
+        fontSize: 20,
         fontWeight: FontWeight.w700,
         height: 1.3,
         letterSpacing: -0.3,
       );
 
   static TextStyle get titleMedium => _body(
-        fontSize: 16.sp,
+        fontSize: 16,
         fontWeight: FontWeight.w600,
         height: 1.4,
       );
 
   static TextStyle get titleSmall => _body(
-        fontSize: 14.5.sp,
+        fontSize: 14.5,
         fontWeight: FontWeight.w600,
         height: 1.4,
       );
 
-  // ============================================================
-  // Body
-  // ============================================================
-
   static TextStyle get bodyLarge => _body(
-        fontSize: 16.sp,
+        fontSize: 16,
         fontWeight: FontWeight.w400,
         height: 1.62,
       );
 
   static TextStyle get bodyMedium => _body(
-        fontSize: 14.5.sp,
+        fontSize: 14.5,
         fontWeight: FontWeight.w400,
         height: 1.58,
       );
 
   static TextStyle get bodySmall => _body(
-        fontSize: 13.5.sp,
+        fontSize: 13.5,
         fontWeight: FontWeight.w400,
         height: 1.5,
         color: AppColors.textSecondary,
       );
 
-  // ============================================================
-  // Label & Technical Monospace
-  // ============================================================
-
   static TextStyle get labelLarge => _body(
-        fontSize: 14.5.sp,
+        fontSize: 14.5,
         fontWeight: FontWeight.w600,
         height: 1.35,
       );
 
   static TextStyle get labelMedium => _body(
-        fontSize: 13.sp,
+        fontSize: 13,
         fontWeight: FontWeight.w500,
         height: 1.35,
         color: AppColors.textSecondary,
       );
 
   static TextStyle get labelSmall => _body(
-        fontSize: 12.sp,
+        fontSize: 12,
         fontWeight: FontWeight.w500,
         height: 1.35,
         color: AppColors.textSecondary,
       );
+
+  // ===========================================================================
+  // Studio Editorial & Technical Typography Helpers
+  // ===========================================================================
 
   static TextStyle monoMeta({
     double fontSize = 12.5,
@@ -244,35 +225,6 @@ final class AppTextStyles {
         letterSpacing: -0.1,
         color: color,
       );
-
-  // ============================================================
-  // Custom & Semantic States
-  // ============================================================
-
-  static TextStyle get hint => _body(
-        fontSize: 14.5.sp,
-        fontWeight: FontWeight.w400,
-        height: 1.4,
-        color: AppColors.textHint,
-      );
-
-  static TextStyle get disabled => _body(
-        fontSize: 14.5.sp,
-        fontWeight: FontWeight.w400,
-        height: 1.4,
-        color: AppColors.textDisabled,
-      );
-
-  static TextStyle get inverse => _body(
-        fontSize: 14.5.sp,
-        fontWeight: FontWeight.w400,
-        height: 1.4,
-        color: AppColors.textInverse,
-      );
-
-  // ============================================================
-  // Responsive Editorial & Studio Typography Helpers
-  // ============================================================
 
   static TextStyle sectionTitle(BuildContext context, {Color? color}) {
     final width = MediaQuery.sizeOf(context).width;

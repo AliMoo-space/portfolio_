@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+
 import 'package:portfolio/core/design_system/colors/app_colors.dart';
 import 'package:portfolio/core/design_system/spacing/app_radius.dart';
 import 'package:portfolio/core/design_system/spacing/app_spacing.dart';
@@ -7,17 +8,20 @@ import 'package:portfolio/core/design_system/typography/app_text_styles.dart';
 import 'package:portfolio/core/design_system/widgets/buttons/app_button.dart';
 import 'package:portfolio/core/design_system/widgets/layout/app_card.dart';
 import 'package:portfolio/core/design_system/widgets/text/app_text.dart';
+import 'package:portfolio/core/extensions/theme_context_extension.dart';
 
 class AppErrorState extends StatelessWidget {
   const AppErrorState({
     super.key,
     required this.message,
+    this.title = 'Something went wrong',
     this.onRetry,
     this.buttonText,
     this.secondaryButtonText,
     this.onSecondaryPressed,
   });
 
+  final String title;
   final String message;
   final VoidCallback? onRetry;
   final String? buttonText;
@@ -26,16 +30,13 @@ class AppErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final studio = context.studio;
     final resolvedButtonText = buttonText ?? 'Try Again';
 
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: AppCard(
-          backgroundColor: AppColors.card(isDark),
-          borderRadius: AppRadius.radius16,
-          border: Border.all(color: AppColors.hairline(isDark)),
           boxShadow: const [],
           padding: const EdgeInsets.all(AppSpacing.space24),
           child: Column(
@@ -45,7 +46,9 @@ class AppErrorState extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: isDark ? 0.16 : 0.1),
+                  color: AppColors.error.withValues(
+                    alpha: studio.isDark ? 0.16 : 0.10,
+                  ),
                   borderRadius: BorderRadius.circular(AppRadius.radius12),
                 ),
                 child: const Icon(
@@ -56,16 +59,16 @@ class AppErrorState extends StatelessWidget {
               ),
               const Gap(AppSpacing.space16),
               AppText(
-                'Could not load repositories',
+                title,
                 style: AppTextStyles.titleMedium,
-                color: AppColors.ink(isDark),
+                color: studio.ink,
                 textAlign: TextAlign.center,
               ),
               const Gap(AppSpacing.space8),
               AppText(
                 message,
                 style: AppTextStyles.bodySmall,
-                color: AppColors.inkMuted(isDark),
+                color: studio.inkMuted,
                 textAlign: TextAlign.center,
               ),
               if (onRetry != null) ...[

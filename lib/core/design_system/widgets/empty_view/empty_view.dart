@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
-import 'package:portfolio/core/design_system/colors/app_colors.dart';
+
 import 'package:portfolio/core/design_system/spacing/app_spacing.dart';
 import 'package:portfolio/core/design_system/typography/app_text_styles.dart';
 import 'package:portfolio/core/design_system/widgets/text/app_text.dart';
+import 'package:portfolio/core/extensions/theme_context_extension.dart';
 
 class EmptyView extends StatelessWidget {
   const EmptyView({
@@ -23,7 +24,7 @@ class EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final studio = context.studio;
 
     return Center(
       child: Padding(
@@ -34,19 +35,19 @@ class EmptyView extends StatelessWidget {
             Icon(
               icon,
               size: iconSize,
-              color: iconColor ?? AppColors.brand(isDark),
+              color: iconColor ?? studio.brand,
             ),
             const Gap(AppSpacing.space12),
             AppText(
               title ?? 'No items found',
               style: AppTextStyles.titleMedium,
-              color: AppColors.ink(isDark),
+              color: studio.ink,
             ),
             const Gap(AppSpacing.space8),
             AppText(
               message ?? 'There is nothing to display right now.',
               style: AppTextStyles.bodySmall,
-              color: AppColors.inkMuted(isDark),
+              color: studio.inkMuted,
               textAlign: TextAlign.center,
             ),
           ],

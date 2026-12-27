@@ -1,21 +1,19 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:portfolio/core/storage/local_storage.dart';
+
+/// Manages Dark / Light mode with synchronous hydration from [LocalStorage]
+/// so light-theme visits never flash dark on startup.
 class ThemeCubit extends Cubit<bool> {
-  ThemeCubit() : super(true) {
-    _loadTheme();
-  }
+  ThemeCubit(this._storage) : super(_storage.isDarkMode());
 
-  void _loadTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    final isDark = prefs.getBool('isDarkMode') ?? true;
+  final LocalStorage _storage;
+
+  Future<void> toggleTheme() => setDarkMode(!state);
+
+  Future<void> setDarkMode(bool isDark) async {
+    if (isClosed || state == isDark) return;
     emit(isDark);
-  }
-
-  void toggleTheme() async {
-    final newTheme = !state;
-    emit(newTheme);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isDarkMode', newTheme);
+    await _storage.setDarkMode(isDark);
   }
 }
