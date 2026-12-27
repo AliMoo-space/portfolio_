@@ -130,5 +130,16 @@ void main() {
     await tester.tap(find.byTooltip('Switch to Light Mode'));
     await tester.pumpAndSettle();
     expect(themeCubit.state, equals(!initialTheme));
+
+    final launchedUrls = <String>[];
+    debugExternalUrlLauncherOverride = (url) async {
+      launchedUrls.add(url);
+      return true;
+    };
+    addTearDown(() => debugExternalUrlLauncherOverride = null);
+
+    await tester.tap(find.text('Resume'));
+    await tester.pumpAndSettle();
+    expect(launchedUrls, equals([PortfolioCatalog.profile.cvUrl]));
   });
 }

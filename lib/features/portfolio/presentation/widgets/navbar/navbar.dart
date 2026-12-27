@@ -125,7 +125,7 @@ class NavBar extends StatelessWidget {
                           onTap: () =>
                               openExternalUrl(PortfolioCatalog.profile.cvUrl),
                         ),
-                        const Gap(AppSpacing.space8),
+                        const Gap(AppSpacing.space12),
                         ThemeToggleButton(isDark: isDark),
                       ],
                     ),
@@ -134,14 +134,22 @@ class NavBar extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (width >= 520) ...[
+                          ResumeNavButton(
+                            compact: true,
+                            onTap: () =>
+                                openExternalUrl(PortfolioCatalog.profile.cvUrl),
+                          ),
+                          const Gap(AppSpacing.space8),
+                        ],
                         ThemeToggleButton(isDark: isDark),
                         const Gap(AppSpacing.space8),
                         StudioSquareActionButton(
                           icon: const AppIconData.material(Icons.menu_rounded),
                           tooltip: 'Open navigation menu',
-                          size: 38,
-                          iconSize: 19,
-                          useCardSurface: true,
+                          size: 40,
+                          iconSize: 20,
+                          prominent: true,
                           onTap: () => showMobileNavSheet(
                             context,
                             activeSection: activeSection,
