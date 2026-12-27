@@ -1,11 +1,11 @@
 {
-    "name": "Ali_Portfolio",
-    "short_name": "Ali_Portfolio",
+    "name": "Ali Mohamed | Flutter Developer — Egypt, Gulf & Remote",
+    "short_name": "Ali Portfolio",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0B0F19",
-    "theme_color": "#2563EB",
-    "description": "A new Flutter project.",
+    "background_color": "#0C0E12",
+    "theme_color": "#14B8A6",
+    "description": "Flutter developer based in Mansoura, Egypt, available remotely across Saudi Arabia, UAE, Qatar, Kuwait and worldwide for full-time and freelance app development.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
