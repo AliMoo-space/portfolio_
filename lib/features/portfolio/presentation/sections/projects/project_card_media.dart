@@ -21,6 +21,9 @@ IconData iconForProject(String name) {
   if (lower.contains('rental') || lower.contains('home')) {
     return Icons.home_work_outlined;
   }
+  if (lower.contains('etihad') || lower.contains('bus')) {
+    return Icons.directions_bus_rounded;
+  }
   if (lower.contains('amizan') ||
       lower.contains('expense') ||
       lower.contains('finance')) {
@@ -31,6 +34,9 @@ IconData iconForProject(String name) {
   }
   if (lower.contains('islam') || lower.contains('discover')) {
     return Icons.mosque_outlined;
+  }
+  if (lower.contains('primo') || lower.contains('tv')) {
+    return Icons.live_tv_rounded;
   }
   return Icons.devices_rounded;
 }
@@ -175,6 +181,19 @@ class ProjectCardMedia extends StatelessWidget {
                 foregroundColor: AppColors.darkTextPrimary,
                 iconColor: AppColors.studioTealBright,
                 borderColor: AppColors.white.withValues(alpha: 0.14),
+              ),
+            ),
+          if (project.gallery.length > 1)
+            Positioned(
+              right: 12,
+              bottom: 12,
+              child: StudioPillBadge(
+                icon: Icons.photo_library_outlined,
+                label: '${project.gallery.length} screens',
+                backgroundColor: AppColors.darkCanvas.withValues(alpha: 0.82),
+                foregroundColor: AppColors.darkTextPrimary,
+                iconColor: AppColors.studioTealBright,
+                borderColor: AppColors.white.withValues(alpha: 0.16),
               ),
             ),
         ],

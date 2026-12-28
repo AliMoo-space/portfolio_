@@ -148,13 +148,15 @@ void main() {
       final projects = result.projects;
 
       expect(result.isFromLocalFallback, isFalse);
-      expect(projects.length, equals(5));
+      expect(projects.length, equals(7));
       expect(
         projects.map((p) => p.name).toList(),
         equals([
+          'etihad_bus',
           'AMizan',
           'islamic_app',
           'serv5-hub',
+          'primo_tv',
           'workwise',
           'rental_hub',
         ]),
@@ -197,6 +199,20 @@ void main() {
       expect(serv5.language, equals('Dart'));
       expect(serv5.appStoreUrl, isNotNull);
       expect(serv5.gallery.length, equals(6));
+
+      final etihad = projects.firstWhere((p) => p.name == 'etihad_bus');
+      expect(etihad.displayTitle, equals('Etihad Bus'));
+      expect(etihad.imageAsset, equals(AppAssets.etihadBusCover));
+      expect(etihad.gallery.length, equals(7));
+      expect(etihad.gallery.first.isCover, isTrue);
+      expect(etihad.gallery[1].isLandscape, isTrue);
+      expect(etihad.techStack, containsAll(['Camera QR Scan', 'Bluetooth (BLE)', 'Offline Sync']));
+
+      final primo = projects.firstWhere((p) => p.name == 'primo_tv');
+      expect(primo.displayTitle, equals('Primo TV'));
+      expect(primo.imageAsset, equals(AppAssets.primoCover));
+      expect(primo.gallery.length, equals(5));
+      expect(primo.gallery.every((s) => s.isLandscape), isTrue);
     });
 
     test('falls back to local curated projects when GitHub API throws error',
@@ -210,13 +226,15 @@ void main() {
       final result = await repository.fetchProjects();
 
       expect(result.isFromLocalFallback, isTrue);
-      expect(result.projects.length, equals(5));
+      expect(result.projects.length, equals(7));
       expect(
         result.projects.map((p) => p.displayTitle).toList(),
         equals([
+          'Etihad Bus',
           'AMizan',
           'Discover Islam',
           'Serv5 Hub',
+          'Primo TV',
           'WorkWise',
           'Rental Hub',
         ]),
@@ -234,7 +252,7 @@ void main() {
       final result = await repository.fetchProjects();
 
       expect(result.isFromLocalFallback, isTrue);
-      expect(result.projects.length, equals(5));
+      expect(result.projects.length, equals(7));
     });
   });
 }

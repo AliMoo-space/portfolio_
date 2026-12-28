@@ -240,6 +240,87 @@ void main() {
     expect(find.text('Tasks'), findsOneWidget);
   });
 
+  testWidgets('Primo TV card and modal render TV framed gallery tabs cleanly',
+      (tester) async {
+    final primoTv = CuratedProjectsCatalog.primoTv.toStandaloneModel();
+    expect(primoTv.imageAsset, equals(AppAssets.primoCover));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 440,
+            child: ProjectCard(project: primoTv),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Primo TV'), findsOneWidget);
+    expect(find.text('TV Streaming App'), findsOneWidget);
+    expect(find.text('5 screens'), findsOneWidget);
+    expect(find.byIcon(Icons.live_tv_rounded), findsOneWidget);
+
+    await tester.tap(find.text('Primo TV'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 / 5'), findsOneWidget);
+    expect(find.text('Overview'), findsWidgets);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Live Channels'), findsOneWidget);
+    expect(find.text('Movies'), findsOneWidget);
+    expect(find.text('Kids & Anime'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Next screen'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 5'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Live Channels'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Live Channels'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 / 5'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Etihad Bus card and modal render dashboard and mobile gallery tabs',
+      (tester) async {
+    final etihadBus = CuratedProjectsCatalog.etihadBus.toStandaloneModel();
+    expect(etihadBus.imageAsset, equals(AppAssets.etihadBusCover));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 440,
+            child: ProjectCard(project: etihadBus),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Etihad Bus'), findsOneWidget);
+    expect(find.text('University Transport Suite'), findsOneWidget);
+
+    await tester.tap(find.text('Etihad Bus'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overview'), findsWidgets);
+    expect(find.text('Admin Dashboard'), findsWidgets);
+    expect(find.text('Student Plans'), findsOneWidget);
+    expect(find.text('QR Scanner'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Admin Dashboard').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Admin Dashboard').first);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('ProjectsSection renders AppErrorState when Cubit emits Error',
       (tester) async {
     final cubit = ProjectsCubit(repository: _ThrowingProjectsRepository());

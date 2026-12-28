@@ -43,11 +43,13 @@ void main() {
     expect(find.byType(SkillsSection), findsOneWidget);
     expect(find.byType(ContactSection), findsOneWidget);
 
-    // Offline API in test environment gracefully displays the 5 curated local projects.
-    expect(find.byType(ProjectCard), findsNWidgets(5));
+    // Offline API in test environment gracefully displays the 7 curated local projects.
+    expect(find.byType(ProjectCard), findsNWidgets(7));
+    expect(find.text('Etihad Bus'), findsOneWidget);
     expect(find.text('AMizan'), findsOneWidget);
     expect(find.text('Discover Islam'), findsOneWidget);
     expect(find.text('Serv5 Hub'), findsOneWidget);
+    expect(find.text('Primo TV'), findsOneWidget);
   });
 
   testWidgets('Reduced-motion accessibility renders cleanly without errors',

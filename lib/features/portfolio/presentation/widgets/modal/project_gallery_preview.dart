@@ -27,12 +27,60 @@ class ProjectGalleryPreview extends StatefulWidget {
 class _ProjectGalleryPreviewState extends State<ProjectGalleryPreview> {
   int _selectedIndex = 0;
 
+  void _step(int delta, int total) {
+    setState(() {
+      _selectedIndex = (_selectedIndex + delta + total) % total;
+    });
+  }
+
   Widget _buildDefaultCover() {
     return const StudioFadeAssetImage(
       assetPath: AppAssets.defaultProjectCover,
       width: double.infinity,
       fit: BoxFit.cover,
       cacheWidth: 1200,
+    );
+  }
+
+  Widget _buildArrowButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: StudioPressScale(
+        pressedScale: 0.92,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: AppColors.darkCanvas.withValues(alpha: 0.78),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.white.withValues(alpha: 0.18),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.black.withValues(alpha: 0.35),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Icon(
+                icon,
+                size: 20,
+                color: AppColors.white,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -58,8 +106,9 @@ class _ProjectGalleryPreviewState extends State<ProjectGalleryPreview> {
     final String? effectiveUrl = hasCustomNetwork ? project.imageUrl : null;
 
     // Portrait app screenshots use BoxFit.contain on dark stage so text/charts
-    // are never cropped; 16:9 cover assets fill edge-to-edge.
-    final bool isPortraitScreen = activeShot != null && !activeShot.isCover;
+    // are never cropped; 16:9 covers and landscape TV frames fill edge-to-edge.
+    final bool isPortraitScreen =
+        activeShot != null && !activeShot.isCover && !activeShot.isLandscape;
 
     final Widget imageWidget;
     if (effectiveAsset != null) {
@@ -142,6 +191,57 @@ class _ProjectGalleryPreviewState extends State<ProjectGalleryPreview> {
                             ),
                           ),
                         ),
+                        if (hasGallery) ...[
+                          Positioned(
+                            left: 10,
+                            top: 0,
+                            bottom: 0,
+                            child: Center(
+                              child: _buildArrowButton(
+                                icon: Icons.chevron_left_rounded,
+                                tooltip: 'Previous screen',
+                                onTap: () => _step(-1, gallery.length),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            right: 10,
+                            top: 0,
+                            bottom: 0,
+                            child: Center(
+                              child: _buildArrowButton(
+                                icon: Icons.chevron_right_rounded,
+                                tooltip: 'Next screen',
+                                onTap: () => _step(1, gallery.length),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 10,
+                            bottom: 10,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.black.withValues(alpha: 0.72),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.radius8),
+                                border: Border.all(
+                                  color: AppColors.white.withValues(alpha: 0.12),
+                                ),
+                              ),
+                              child: AppText(
+                                '${_selectedIndex + 1} / ${gallery.length}',
+                                style: AppTextStyles.monoMeta(
+                                  fontSize: 11.5,
+                                  color: AppColors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                         Positioned(
                           right: 10,
                           bottom: 10,
@@ -186,15 +286,16 @@ class _ProjectGalleryPreviewState extends State<ProjectGalleryPreview> {
         if (hasGallery) ...[
           const Gap(AppSpacing.space12),
           SizedBox(
-            height: 36,
+            height: 82,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: gallery.length,
-              separatorBuilder: (_, _) => const Gap(8),
+              separatorBuilder: (_, _) => const Gap(10),
               itemBuilder: (context, index) {
+                final shot = gallery[index];
                 final selected = index == _selectedIndex;
                 return StudioPressScale(
-                  pressedScale: 0.95,
+                  pressedScale: 0.96,
                   child: MouseRegion(
                     cursor: SystemMouseCursors.click,
                     child: GestureDetector(
@@ -205,28 +306,56 @@ class _ProjectGalleryPreviewState extends State<ProjectGalleryPreview> {
                           StudioMotion.fast,
                         ),
                         curve: StudioMotion.easeOut,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
+                        width: 108,
+                        padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
                           color: selected ? studio.brandTint : studio.panel,
                           borderRadius:
-                              BorderRadius.circular(AppRadius.radius8),
+                              BorderRadius.circular(AppRadius.radius12),
                           border: Border.all(
                             color: selected ? studio.brand : studio.hairline,
+                            width: selected ? 1.5 : 1.0,
                           ),
                         ),
-                        child: Center(
-                          child: AppText(
-                            gallery[index].label,
-                            style: AppTextStyles.labelSmall.copyWith(
-                              fontSize: 12.0,
-                              fontWeight:
-                                  selected ? FontWeight.w600 : FontWeight.w500,
-                              color: selected ? studio.brand : studio.inkMuted,
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.radius8),
+                                child: Container(
+                                  width: double.infinity,
+                                  color: AppColors.darkCanvas,
+                                  child: Image.asset(
+                                    shot.assetPath,
+                                    fit: (shot.isCover || shot.isLandscape)
+                                        ? BoxFit.cover
+                                        : BoxFit.contain,
+                                    cacheWidth: 240,
+                                    errorBuilder: (_, _, _) => const Icon(
+                                      Icons.image_outlined,
+                                      size: 18,
+                                      color: AppColors.darkTextMuted,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                            const Gap(4),
+                            AppText(
+                              shot.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.labelSmall.copyWith(
+                                fontSize: 11.0,
+                                fontWeight: selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color:
+                                    selected ? studio.brand : studio.inkMuted,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),

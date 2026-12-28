@@ -51,10 +51,14 @@ flutter:
   assets:
     - assets/amizan/
     - assets/amizan_cover.webp
+    - assets/etihad_bus/
+    - assets/etihad_bus_cover.webp
     - assets/discover_islam/
     - assets/discover_islam_cover.webp
     - assets/serv5_hub/
     - assets/serv5_hub_cover.webp
+    - assets/primo/
+    - assets/primo_cover.webp
     - assets/portrait_formal.webp
     - assets/default_project_cover.webp
     - assets/workwise.webp

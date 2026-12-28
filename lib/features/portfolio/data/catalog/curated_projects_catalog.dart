@@ -72,6 +72,66 @@ class CuratedProjectMeta {
 abstract final class CuratedProjectsCatalog {
   const CuratedProjectsCatalog._();
 
+  static const CuratedProjectMeta etihadBus = CuratedProjectMeta(
+    repoName: 'etihad_bus',
+    displayTitle: 'Etihad Bus',
+    category: 'University Transport Suite',
+    htmlUrl: '',
+    description:
+        'Full university bus transportation suite comprising a Student App, Supervisor App, and Admin Web Dashboard. Supports daily & semester subscriptions, round-trip booking with GPS pickup points, and resilient ticket verification via Camera QR scanning, Bluetooth (BLE) bulk check-in, and offline mode with automatic sync.',
+    imageAsset: AppAssets.etihadBusCover,
+    gallery: [
+      ProjectScreenshot(
+        assetPath: AppAssets.etihadBusCover,
+        label: 'Overview',
+        isCover: true,
+        isLandscape: true,
+      ),
+      ProjectScreenshot(
+        assetPath: AppAssets.etihadBusAdminDashboard,
+        label: 'Admin Dashboard',
+        isLandscape: true,
+      ),
+      ProjectScreenshot(
+        assetPath: AppAssets.etihadBusStudentPlans,
+        label: 'Student Plans',
+      ),
+      ProjectScreenshot(
+        assetPath: AppAssets.etihadBusStudentTicket,
+        label: 'Trip & Ticket',
+      ),
+      ProjectScreenshot(
+        assetPath: AppAssets.etihadBusSupervisorHome,
+        label: 'Supervisor Hub',
+      ),
+      ProjectScreenshot(
+        assetPath: AppAssets.etihadBusSupervisorScanner,
+        label: 'QR Scanner',
+      ),
+      ProjectScreenshot(
+        assetPath: AppAssets.etihadBusSupervisorBluetooth,
+        label: 'BLE & Offline',
+      ),
+    ],
+    highlights: [
+      'Three-product university transport ecosystem unifying a Student App, a Supervisor App, and a real-time Admin Web Dashboard',
+      'Multi-mode boarding verification: instant Camera QR ticket scanning, Bluetooth (BLE) bulk passenger check-in, and Offline scanning with queued auto-sync',
+      'Student trip workflow covering daily & semester subscriptions, calendar round-trip/return booking, GPS pickup navigation, direct supervisor call, and trip modifications',
+      'Supervisor operations featuring stop-by-stop boarding progress, time-windowed scanner controls, student lookup by name or university ID, and physical bus headcount reconciliation',
+      'Admin Web Dashboard managing terms, online subscription controls, InstaPay transfer reviews, operational reports, routes, offices, coupons, complaints, and tickets',
+    ],
+    techStack: [
+      'Flutter',
+      'Clean Architecture',
+      'BLoC / Cubit',
+      'Camera QR Scan',
+      'Bluetooth (BLE)',
+      'Offline Sync',
+      'Admin Dashboard',
+      'Arabic RTL',
+    ],
+  );
+
   static const CuratedProjectMeta amizan = CuratedProjectMeta(
     repoName: 'AMizan',
     displayTitle: 'AMizan',
@@ -85,22 +145,27 @@ abstract final class CuratedProjectsCatalog {
         assetPath: AppAssets.amizanCover,
         label: 'Overview',
         isCover: true,
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.amizanHome,
         label: 'Dashboard',
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.amizanAnalytics,
         label: 'Analytics',
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.amizanProjects,
         label: 'Projects Vault',
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.amizanAddTransaction,
         label: 'Add Entry',
+        isLandscape: true,
       ),
     ],
     highlights: [
@@ -140,22 +205,27 @@ abstract final class CuratedProjectsCatalog {
         assetPath: AppAssets.discoverIslamCover,
         label: 'Overview',
         isCover: true,
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.discoverIslamHome,
         label: 'Home',
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.discoverIslamAiAssistant,
         label: 'AI Assistant',
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.discoverIslamQuran,
         label: 'Holy Quran',
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.discoverIslamJourney,
         label: 'New Muslim Journey',
+        isLandscape: true,
       ),
     ],
     highlights: [
@@ -189,26 +259,32 @@ abstract final class CuratedProjectsCatalog {
         assetPath: AppAssets.serv5HubCover,
         label: 'Overview',
         isCover: true,
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.serv5HubHome,
         label: 'Home',
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.serv5HubAttendanceDetails,
         label: 'Attendance',
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.serv5HubAttendanceHistory,
         label: 'History',
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.serv5HubTasks,
         label: 'Tasks',
+        isLandscape: true,
       ),
       ProjectScreenshot(
         assetPath: AppAssets.serv5HubLogin,
         label: 'Login',
+        isLandscape: true,
       ),
     ],
     highlights: [
@@ -226,6 +302,60 @@ abstract final class CuratedProjectsCatalog {
       'Geolocator',
       'FCM',
       'Arabic RTL & EN',
+    ],
+  );
+
+  static const CuratedProjectMeta primoTv = CuratedProjectMeta(
+    repoName: 'primo_tv',
+    displayTitle: 'Primo TV',
+    category: 'TV Streaming App',
+    htmlUrl: '',
+    description:
+        'TV Streaming App built for the big screen — Live TV, channels, categories, movies, series, kids & anime libraries, favourites, search, and real-time subscription tracking with Flutter, BLoC, GetIt, GoRouter, and Dio.',
+    imageAsset: AppAssets.primoCover,
+    gallery: [
+      ProjectScreenshot(
+        assetPath: AppAssets.primoCover,
+        label: 'Overview',
+        isCover: true,
+        isLandscape: true,
+      ),
+      ProjectScreenshot(
+        assetPath: AppAssets.primoHome,
+        label: 'Home',
+        isLandscape: true,
+      ),
+      ProjectScreenshot(
+        assetPath: AppAssets.primoLiveTv,
+        label: 'Live Channels',
+        isLandscape: true,
+      ),
+      ProjectScreenshot(
+        assetPath: AppAssets.primoMovies,
+        label: 'Movies',
+        isLandscape: true,
+      ),
+      ProjectScreenshot(
+        assetPath: AppAssets.primoKids,
+        label: 'Kids & Anime',
+        isLandscape: true,
+      ),
+    ],
+    highlights: [
+      'Big-screen Arabic RTL TV interface with category tiles (Live TV, Series, Movies, Plays, Kids, Shows, New Releases) and quick platform shortcuts',
+      'Live TV channel browser organized by bouquet categories (General, Sports, beIN Sports, MBC, Religious, Music) with favourites support',
+      'Multi-axis VOD discovery for Movies, Series, and Kids/Anime with instant filtering by category, release year, language, and country',
+      'Real-time subscription expiry & live countdown header, global search, and Clean Architecture powered by BLoC, GetIt, GoRouter, and Dio',
+    ],
+    techStack: [
+      'Flutter',
+      'BLoC / Cubit',
+      'Clean Architecture',
+      'GetIt',
+      'GoRouter',
+      'Dio',
+      'Android TV',
+      'Arabic RTL',
     ],
   );
 
@@ -284,12 +414,17 @@ abstract final class CuratedProjectsCatalog {
 
   /// Lookup map keyed by lowercase repo name (including legacy aliases).
   static const Map<String, CuratedProjectMeta> byRepoName = {
+    'etihad_bus': etihadBus,
+    'etihad-bus': etihadBus,
+    'etihad': etihadBus,
     'amizan': amizan,
     'personal_expense_tracker': amizan,
     'islamic_app': discoverIslam,
     'discover_islam': discoverIslam,
     'serv5-hub': serv5Hub,
     'serv5_hub': serv5Hub,
+    'primo_tv': primoTv,
+    'primo': primoTv,
     'workwise': workwise,
     'rental_hub': rentalHub,
   };
@@ -307,29 +442,38 @@ abstract final class CuratedProjectsCatalog {
 
   /// Canonical showcase ordering for flagship projects.
   static const List<String> showcaseOrder = [
+    'etihad_bus',
+    'etihad-bus',
+    'etihad',
     'amizan',
     'personal_expense_tracker',
     'islamic_app',
     'discover_islam',
     'serv5-hub',
     'serv5_hub',
+    'primo_tv',
+    'primo',
     'workwise',
     'rental_hub',
   ];
 
   /// Curated showcases merged into online results even if not public on GitHub.
   static List<ProjectModel> get standaloneCuratedProjects => [
+        etihadBus.toStandaloneModel(),
         discoverIslam.toStandaloneModel(),
         serv5Hub.toStandaloneModel(),
         amizan.toStandaloneModel(),
+        primoTv.toStandaloneModel(),
       ];
 
-  /// Full 5-project offline/error fallback so flagship work always renders even
+  /// Full 7-project offline/error fallback so flagship work always renders even
   /// when GitHub API is unreachable or rate-limited.
   static List<ProjectModel> get localFallbackProjects => [
+        etihadBus.toStandaloneModel(),
         amizan.toStandaloneModel(),
         discoverIslam.toStandaloneModel(),
         serv5Hub.toStandaloneModel(),
+        primoTv.toStandaloneModel(),
         workwise.toStandaloneModel(),
         rentalHub.toStandaloneModel(),
       ];

@@ -8,14 +8,16 @@ class ProjectScreenshot extends Equatable {
     required this.assetPath,
     required this.label,
     this.isCover = false,
+    this.isLandscape = false,
   });
 
   final String assetPath;
   final String label;
   final bool isCover;
+  final bool isLandscape;
 
   @override
-  List<Object?> get props => [assetPath, label, isCover];
+  List<Object?> get props => [assetPath, label, isCover, isLandscape];
 }
 
 @immutable
@@ -136,6 +138,9 @@ class ProjectModel extends Equatable {
   String get resolvedCategory {
     if (category != null && category!.isNotEmpty) return category!;
     final lower = name.toLowerCase();
+    if (lower.contains('etihad') || lower.contains('bus')) {
+      return 'University Transport Suite';
+    }
     if (lower.contains('workwise')) return 'Enterprise HR App';
     if (lower.contains('serv5')) return 'Workforce & HR Platform';
     if (lower.contains('expense') || lower.contains('amizan')) {
@@ -144,6 +149,7 @@ class ProjectModel extends Equatable {
     if (lower.contains('islam') || lower.contains('discover')) {
       return 'Islamic Learning App';
     }
+    if (lower.contains('primo')) return 'TV Streaming App';
     if (lower.contains('rental')) return 'Sharing Platform';
     if (lower.contains('store') || lower.contains('shop')) {
       return 'E-Commerce App';

@@ -33,6 +33,28 @@ abstract final class AppAssets {
   static const String serv5HubTasks = 'assets/serv5_hub/tasks.webp';
   static const String serv5HubLogin = 'assets/serv5_hub/login.webp';
 
+  // Primo TV
+  static const String primoCover = 'assets/primo_cover.webp';
+  static const String primoHome = 'assets/primo/home.webp';
+  static const String primoLiveTv = 'assets/primo/live_tv.webp';
+  static const String primoMovies = 'assets/primo/movies.webp';
+  static const String primoKids = 'assets/primo/kids.webp';
+
+  // Etihad Bus
+  static const String etihadBusCover = 'assets/etihad_bus_cover.webp';
+  static const String etihadBusAdminDashboard =
+      'assets/etihad_bus/admin_dashboard.webp';
+  static const String etihadBusStudentPlans =
+      'assets/etihad_bus/student_plans.webp';
+  static const String etihadBusStudentTicket =
+      'assets/etihad_bus/student_ticket.webp';
+  static const String etihadBusSupervisorHome =
+      'assets/etihad_bus/supervisor_home.webp';
+  static const String etihadBusSupervisorScanner =
+      'assets/etihad_bus/supervisor_scanner.webp';
+  static const String etihadBusSupervisorBluetooth =
+      'assets/etihad_bus/supervisor_bluetooth.webp';
+
   // WorkWise & Rental Hub
   static const String workwiseCover = 'assets/workwise.webp';
   static const String rentalHubCover = 'assets/rental_hub.webp';
@@ -40,8 +62,10 @@ abstract final class AppAssets {
   /// Covers warmed during [StudioIntroOverlay] after the hero portrait.
   static const List<String> introPrecacheCovers = [
     defaultProjectCover,
+    etihadBusCover,
     amizanCover,
     discoverIslamCover,
     serv5HubCover,
+    primoCover,
   ];
 }
